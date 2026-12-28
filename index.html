@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mes granulés</title>
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="Mes granulés">
+<meta name="theme-color" content="#f4f6fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14171b" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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">
+<style>
+:root{color-scheme:light dark;
+--fond:#f4f6fb;--carte:#fff;--texte:#1b1f24;--doux:#566070;--trait:#dfe4ec;
+--orange:#c2500a;--sur-orange:#fff;--accent:#1f5fbf;--piste:#c6d7f0;--danger:#b3261e;
+--bleu:#dfeafb;--corail:#fde4da;--violet:#e9e3fb;--vert:#d9f1ea;--ambre:#fbecca;--barre:#c2500a}
+@media (prefers-color-scheme:dark){:root{
+--fond:#14171b;--carte:#1d2126;--texte:#eef1f5;--doux:#a9b3c0;--trait:#343a43;
+--accent:#85b4f7;--piste:#36506f;--danger:#ff9c92;
+--bleu:#1b2c44;--corail:#43271c;--violet:#30284a;--vert:#17372f;--ambre:#3e3116;--barre:#e0702a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fond);color:var(--texte);font:17px/1.4 system-ui,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:520px;margin:0 auto;padding:14px 16px 120px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:16px;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1{font-size:25px;margin:0;line-height:1.2}h2{font-size:19px;margin:0 0 8px}
+p{margin:0 0 12px}.doux{color:var(--doux)}.petit{font-size:15px}
+.entete{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;min-height:48px}
+.entete .droite{display:flex;align-items:center;gap:8px}
+.rond{width:48px;height:48px;background:var(--carte);border:1px solid var(--trait);font-size:22px;padding:0}
+.carte{background:var(--carte);border:1px solid var(--trait);border-radius:20px;padding:16px;margin-bottom:12px}
+.stock{background:var(--bleu);border:0;display:flex;align-items:center;gap:18px}
+.stock svg{width:112px;flex:none}.stock .gros{font-size:37px;font-weight:700;line-height:1.15}
+.stock .infos{min-width:0}
+.bouton{display:block;width:100%;min-height:58px;padding:12px 16px;font-weight:600;font-size:18px;margin-bottom:12px;background:var(--violet)}
+.principal{background:var(--orange);color:var(--sur-orange)}
+.verser{min-height:84px;font-size:24px;font-weight:700;border-radius:20px;margin-bottom:6px}
+.verser:active{transform:scale(.98)}
+.neutre{background:var(--carte);border:1px solid var(--trait)}
+.rouge{background:none;color:var(--danger);border:1px solid currentColor}
+.ligne{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lien{white-space:nowrap;flex:none;background:none;padding:10px 12px;min-height:48px;font-weight:600;color:var(--accent)}
+.sous{margin:0 -8px 8px 4px}
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tuile{border-radius:16px;padding:12px 14px}.tuile b{display:block;white-space:nowrap;font-size:clamp(18px,6vw,23px);line-height:1.3}
+.tuile span{font-size:15px;color:var(--doux)}
+.barres{display:flex;align-items:flex-end;margin:8px -8px 0}
+.barres button{flex:1;min-width:0;background:none;border-radius:8px;padding:4px 0;text-align:center;font-size:13px;color:var(--doux);display:block}
+.barres i{display:block;width:24px;margin:2px auto 0;background:var(--barre);border-radius:4px 4px 0 0}
+.barres .encours i{opacity:.55}.barres .date{display:block;border-top:1px solid var(--trait);padding-top:5px}
+.barres .choisi .date{color:var(--texte);font-weight:700}
+.alerte{background:var(--ambre);border:0}.alerte .bouton{margin:0;background:var(--carte)}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--carte);border-top:1px solid var(--trait);padding-bottom:env(safe-area-inset-bottom);z-index:2}
+nav div{max-width:520px;margin:auto;display:flex}
+nav button{flex:1;min-width:0;min-height:66px;background:none;border-radius:0;font-size:13px;color:var(--doux);padding:6px 0}
+nav button span{display:block;font-size:22px;line-height:1.3}
+nav button[aria-current]{color:var(--accent);font-weight:700;box-shadow:inset 0 3px var(--accent)}
+.filtres{display:flex;gap:8px;margin-bottom:12px}.filtres button{flex:1;min-height:48px;background:var(--carte);border:1px solid var(--trait);padding:0}
+.filtres button[aria-pressed=true]{background:var(--accent);color:var(--fond);font-weight:700}
+.mois{margin:18px 4px 8px;font-size:16px;color:var(--doux);font-weight:600}
+.entree{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--carte);border:1px solid var(--trait);padding:10px 14px;min-height:62px;margin-bottom:8px}
+.entree .ic{font-size:22px}.entree .corps{flex:1;min-width:0}.entree .corps span{display:block;overflow-wrap:anywhere}
+label{display:block;font-weight:600;margin-bottom:14px}
+label input,label select{display:block;width:100%;min-height:54px;margin-top:6px;padding:10px 14px;border-radius:14px;border:1px solid var(--doux);background:var(--fond);font-size:19px;font-weight:400}
+.deux{display:grid;align-items:end;grid-template-columns:1fr 1fr;gap:12px}
+.fini{display:flex;gap:10px}.fini .bouton{margin:0}
+dialog{border:0;border-radius:24px;padding:20px;width:min(92vw,480px);background:var(--carte);color:var(--texte);max-height:92vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.erreur{color:var(--danger);font-weight:600}.erreur:empty{display:none}
+#bulle{position:fixed;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));max-width:496px;margin:auto;background:#23282f;color:#fff;border-radius:16px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;z-index:3;min-height:60px}
+#bulle[hidden]{display:none}#bulle button{background:#3b4350;color:#fff;font-weight:700;min-height:46px;padding:6px 16px;flex:none}
+</style>
+</head>
+<body>
+<main id="ecran"></main>
+<div id="bulle" role="status" hidden></div>
+<nav aria-label="Menu principal"><div id="onglets"></div></nav>
+<dialog id="fenetre"></dialog>
+<input type="file" id="fichier" hidden>
+<script>
+"use strict";
+const VERSION_APPLI = "1.0";
+const VERSION_DONNEES = 1;
+/* Ne jamais changer ces noms : c'est là que sont rangées les données sur le téléphone. */
+const CLE = "mes-granules.donnees";
+const CLE_AVANT = "mes-granules.avant-restauration";
+const CLE_ILLISIBLE = "mes-granules.illisible";
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const nb = (v, max = 1) => new Intl.NumberFormat("fr-FR", {maximumFractionDigits: max}).format(v);
+const euros = v => new Intl.NumberFormat("fr-FR", {style: "currency", currency: "EUR", minimumFractionDigits: Math.abs(v - Math.round(v)) < 0.005 ? 0 : 2, maximumFractionDigits: 2}).format(v);
+const sacsTxt = n => nb(n) + (n > 1 ? " sacs" : " sac");
+const nouvelId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+/* ---------- Dates (toujours l'heure du téléphone) ---------- */
+const deux = n => String(n).padStart(2, "0");
+const enTexte = d => d.getFullYear() + "-" + deux(d.getMonth() + 1) + "-" + deux(d.getDate());
+const aujourdhui = () => enTexte(new Date());
+const heureActuelle = () => { const d = new Date(); return deux(d.getHours()) + ":" + deux(d.getMinutes()); };
+const versDate = t => { const [a, m, j] = t.split("-").map(Number); return new Date(a, m - 1, j, 12); };
+const plusJours = (t, n) => { const d = versDate(t); d.setDate(d.getDate() + n); return enTexte(d); };
+const ecartJours = (a, b) => Math.round((Date.parse(b + "T00:00Z") - Date.parse(a + "T00:00Z")) / 86400000);
+const lundi = t => plusJours(t, -((versDate(t).getDay() + 6) % 7));
+const dateTxt = (t, options) => versDate(t).toLocaleDateString("fr-FR", options || {day: "numeric", month: "long"});
+const dateLongue = t => dateTxt(t, {day: "numeric", month: "long", year: "numeric"});
+const jourMois = t => Number(t.slice(8)) + "/" + t.slice(5, 7);
+const heureTxt = h => h ? h.replace(":", "\u00a0h\u00a0") : "";
+const debutSaison = t => { const a = Number(t.slice(0, 4)); return (t.slice(5, 7) >= "07" ? a : a - 1) + "-07-01"; };
+
+/* ---------- Données ---------- */
+const vide = () => ({achats: [], sacs: [], reglages: {capacite: 100, rappelJours: 30, achatChoisi: null}, derniereSauvegarde: null, premierUsage: aujourdhui()});
+let D, bloque = false;
+
+function verifier(o) {
+  const faux = m => { throw new Error(m); };
+  const objet = v => v && typeof v === "object" && !Array.isArray(v);
+  const estDate = v => typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v) && !isNaN(Date.parse(v)) && enTexte(versDate(v)) === v;
+  if (!objet(o) || o.format !== "mes-granules" || !objet(o.donnees)) faux("Ce fichier n'est pas une sauvegarde de Mes granulés.");
+  if (!Number.isInteger(o.version) || o.version < 1) faux("La version de ce fichier est inconnue.");
+  if (o.version > VERSION_DONNEES) faux("Ce fichier vient d'une version plus récente de l'application. Mets d'abord l'application à jour.");
+  const d = o.donnees;
+  if (!Array.isArray(d.achats) || !Array.isArray(d.sacs)) faux("Le fichier est incomplet.");
+  const compte = new Map(), ids = new Set();
+  for (const a of d.achats) {
+    if (!objet(a) || typeof a.id !== "string" || !a.id || compte.has(a.id) || !estDate(a.date) || !Number.isInteger(a.sacs) || a.sacs < 1 ||
+      !Number.isFinite(a.poids) || a.poids <= 0 || !Number.isFinite(a.prix) || a.prix < 0) faux("Un achat du fichier est abîmé.");
+    compte.set(a.id, a.sacs);
+  }
+  for (const s of d.sacs) {
+    if (!objet(s) || typeof s.id !== "string" || !s.id || ids.has(s.id) || !estDate(s.date) || (s.heure != null && !/^([01]\d|2[0-3]):[0-5]\d$/.test(s.heure)) || !compte.has(s.achatId)) faux("Un sac versé du fichier est abîmé.");
+    ids.add(s.id);
+    compte.set(s.achatId, compte.get(s.achatId) - 1);
+    if (compte.get(s.achatId) < 0) faux("Le fichier contient plus de sacs versés que de sacs achetés.");
+  }
+  const base = vide(), r = {...base.reglages, ...(objet(d.reglages) ? d.reglages : {})};
+  if (!(Number.isInteger(r.capacite) && r.capacite > 0)) r.capacite = base.reglages.capacite;
+  if (!(Number.isInteger(r.rappelJours) && r.rappelJours > 0)) r.rappelJours = base.reglages.rappelJours;
+  if (d.derniereSauvegarde != null && !estDate(d.derniereSauvegarde)) faux("La date de sauvegarde du fichier est abîmée.");
+  return {...base, ...d, premierUsage: estDate(d.premierUsage) ? d.premierUsage : base.premierUsage, reglages: r};
+}
+const emballer = () => ({format: "mes-granules", version: VERSION_DONNEES, donnees: D});
+
+function charger() {
+  let brut = null;
+  bloque = false;
+  try {
+    brut = localStorage.getItem(CLE);
+    D = brut === null ? vide() : verifier(JSON.parse(brut));
+  } catch (e) {
+    /* On n'écrase jamais des données illisibles : elles restent en place. */
+    D = vide(); bloque = true;
+    try { if (brut) localStorage.setItem(CLE_ILLISIBLE, brut); } catch (_) {}
+  }
+}
+/* Fait une modification puis l'enregistre. Si l'enregistrement échoue, rien n'est changé. */
+function modifier(action) {
+  if (bloque) { annonce("Enregistrement impossible : données illisibles."); return false; }
+  const avant = JSON.stringify(D);
+  try {
+    action();
+    localStorage.setItem(CLE, JSON.stringify(emballer()));
+    return true;
+  } catch (e) {
+    D = JSON.parse(avant);
+    annonce("Le téléphone a refusé l'enregistrement. Rien n'a été changé.");
+    return false;
+  } finally { afficher(); }
+}
+
+/* ---------- Calculs ---------- */
+const achat = id => D.achats.find(a => a.id === id);
+const trierDate = (a, b) => a.date.localeCompare(b.date) || (a.heure || "").localeCompare(b.heure || "");
+function restes() {
+  const r = new Map(D.achats.map(a => [a.id, a.sacs]));
+  for (const s of D.sacs) r.set(s.achatId, r.get(s.achatId) - 1);
+  return r;
+}
+function lotsOuverts() {
+  const r = restes();
+  return [...D.achats].sort(trierDate).filter(a => r.get(a.id) > 0).map(a => ({...a, reste: r.get(a.id)}));
+}
+function prochainLot() {
+  const lots = lotsOuverts();
+  return lots.find(l => l.id === D.reglages.achatChoisi) || lots[0];
+}
+const poidsSac = s => achat(s.achatId).poids;
+const coutSac = s => { const a = achat(s.achatId); return a.prix / a.sacs; };
+const somme = (liste, f) => liste.reduce((t, x) => t + f(x), 0);
+/* Rythme : kilos brûlés sur les 28 derniers jours. Après une longue pause (plus de 14 jours),
+   on compte à partir de la reprise, avec 7 jours au minimum. */
+function rythme(jour) {
+  const debut = plusJours(jour, -27);
+  const liste = D.sacs.filter(s => s.date <= jour).sort(trierDate).reverse();
+  const pris = [];
+  for (const s of liste) {
+    if (s.date < debut) break;
+    if (pris.length && ecartJours(s.date, pris[pris.length - 1].date) > 14) break;
+    pris.push(s);
+  }
+  if (!pris.length) return {kg: 0, sacs: 0};
+  const premier = pris[pris.length - 1];
+  const precedent = liste[pris.length];
+  const continu = precedent && ecartJours(precedent.date, premier.date) <= 14;
+  const jours = continu ? 28 : Math.min(28, Math.max(7, ecartJours(premier.date, jour) + 1));
+  return {kg: somme(pris, poidsSac) / jours, sacs: pris.length / jours};
+}
+function bilan(jour = aujourdhui()) {
+  const lots = lotsOuverts(), debut = debutSaison(jour), fin = plusJours(debut, 366).slice(0, 5) + "07-01";
+  const dans = x => x.date >= debut && x.date < fin;
+  const brules = D.sacs.filter(dans), kg = somme(lots, l => l.reste * l.poids), r = rythme(jour);
+  const jours = r.kg > 0 ? Math.floor(kg / r.kg + 1e-9) : null;
+  return {
+    sacs: somme(lots, l => l.reste), kg, rythmeKg: r.kg,
+    fin: jours !== null && kg > 0 && jours < 3650 ? plusJours(jour, jours) : null,
+    brules: brules.length, cout: somme(brules, coutSac), achetes: somme(D.achats.filter(dans), a => a.sacs),
+    saison: debut.slice(0, 4) + "/" + String(Number(debut.slice(0, 4)) + 1).slice(2)
+  };
+}
+function semaines(jour = aujourdhui()) {
+  const courant = lundi(jour);
+  return Array.from({length: 7}, (_, i) => {
+    const debut = plusJours(courant, (i - 6) * 7), fin = plusJours(debut, 6);
+    const liste = D.sacs.filter(s => s.date >= debut && s.date <= fin);
+    return {debut, fin, sacs: liste.length, kg: somme(liste, poidsSac), cout: somme(liste, coutSac)};
+  });
+}
+
+/* ---------- Écrans ---------- */
+let page = "accueil", filtre = "tout", limite = 100, semaineChoisie = null;
+const ONGLETS = [["accueil", "🏠", "Accueil"], ["historique", "🕘", "Historique"], ["statistiques", "📊", "Statistiques"], ["entretien", "🧹", "Entretien"]];
+const act = (nom, id) => `data-act="${nom}"` + (id === undefined ? "" : ` data-id="${esc(id)}"`);
+const entete = (titre, droite = "") => `<header class="entete"><h1>${titre}</h1><div class="droite">${droite}</div></header>`;
+
+function afficher() {
+  $("#onglets").innerHTML = ONGLETS.map(([id, ic, nom]) => `<button ${act("page", id)} ${page === id ? 'aria-current="page"' : ""}><span aria-hidden="true">${ic}</span>${nom}</button>`).join("");
+  $("#ecran").innerHTML = (bloque ? `<section class="carte alerte"><b>⚠️ Tes données n'ont pas pu être lues.</b><p>Rien n'a été effacé. Restaure ta dernière sauvegarde.</p><button class="bouton" ${act("choisirFichier")}>Restaurer une sauvegarde</button></section>` : "") + PAGES[page]();
+}
+const PAGES = {
+  accueil() {
+    const b = bilan(), pct = Math.round(b.sacs / D.reglages.capacite * 100), tour = 2 * Math.PI * 44;
+    const lots = lotsOuverts(), lot = prochainLot(), dernier = [...D.sacs].sort(trierDate).pop(), liste = semaines(), max = Math.max(1, ...liste.map(s => s.sacs));
+    const choix = liste.find(s => s.debut === semaineChoisie);
+    return entete("Mes granulés", `<span class="doux petit">Hiver ${b.saison}</span><button class="rond" ${act("page", "reglages")} aria-label="Sauvegarde et réglages">⚙️</button>`) + rappel() +
+    `<section class="carte stock"><svg viewBox="0 0 104 104" role="img" aria-label="Stock rempli à ${pct} %"><circle cx="52" cy="52" r="44" fill="none" stroke="var(--piste)" stroke-width="12"/>${b.sacs > 0 ? `<circle cx="52" cy="52" r="44" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 52 52)" stroke-dasharray="${tour * Math.min(100, pct) / 100} ${tour}"/>` : ""}<text x="52" y="59" text-anchor="middle" font-size="20" font-weight="700" fill="var(--texte)">${pct} %</text></svg>
+    <div class="infos"><span class="doux petit">Stock restant</span><div class="gros">${sacsTxt(b.sacs)}</div><div>${nb(b.kg)} kg</div><div class="doux petit">${b.fin ? "Fin estimée : " + dateLongue(b.fin) : "Fin estimée : pas encore connue"}</div></div></section>` +
+    (D.achats.length ? `<button class="bouton principal verser" ${act("verser")}>🔥 J'ai versé un sac</button>` : `<section class="carte"><h2>Pour commencer</h2><p>Ajoute ton premier achat de granulés, ou restaure un fichier de sauvegarde.</p><button class="bouton principal" ${act("achat")}>🛒 Ajouter un achat</button><button class="bouton neutre" ${act("choisirFichier")}>📂 Restaurer un fichier</button></section>`) +
+    (lots.length > 1 ? `<div class="ligne sous"><span class="petit">Prochain sac : <b>${nb(lot.poids, 2)} kg</b>, achat du ${dateTxt(lot.date)}</span><button class="lien" ${act("choisirLot")}>Changer</button></div>` : "") +
+    (dernier ? `<div class="ligne sous"><span class="doux petit">Dernier : ${dateTxt(dernier.date)}${dernier.heure ? " à " + heureTxt(dernier.heure) : ""}</span><button class="lien" ${act("annulerDernier")}>↩ Annuler</button></div>` : "") +
+    `<section class="tuiles" aria-label="Chiffres de l'hiver">
+    <div class="tuile" style="background:var(--corail)"><span>🔥 Brûlés</span><b>${sacsTxt(b.brules)}</b></div>
+    <div class="tuile" style="background:var(--violet)"><span>🛒 Achetés</span><b>${sacsTxt(b.achetes)}</b></div>
+    <div class="tuile" style="background:var(--vert)"><span>💶 Coût brûlé</span><b>${euros(b.cout)}</b></div>
+    <div class="tuile" style="background:var(--ambre)"><span>📈 Rythme actuel</span><b>${nb(b.rythmeKg)} kg/jour</b></div></section>
+    <section class="carte"><h2>Sacs brûlés par semaine</h2><div class="barres">${liste.map((s, i) => `<button ${act("semaine", s.debut)} class="${i === 6 ? "encours" : ""} ${s.debut === semaineChoisie ? "choisi" : ""}" aria-label="Semaine du ${dateTxt(s.debut)} : ${sacsTxt(s.sacs)}">${s.sacs}<i style="height:${s.sacs / max * 84}px"></i><span class="date">${jourMois(s.debut)}</span></button>`).join("")}</div>
+    <p class="petit doux" style="margin:10px 0 0">${choix ? `Du ${dateTxt(choix.debut)} au ${dateTxt(choix.fin)} : ${sacsTxt(choix.sacs)}, ${nb(choix.kg)} kg, ${euros(choix.cout)}` : "Touche une barre pour voir le détail. La semaine en cours est en couleur atténuée."}</p></section>` +
+    (D.achats.length ? `<button class="bouton" ${act("achat")}>🛒 Ajouter un achat</button>` : "");
+  },
+  historique() {
+    const tout = [];
+    if (filtre !== "achats") for (const s of D.sacs) tout.push({type: "sac", ...s});
+    if (filtre !== "sacs") for (const a of D.achats) tout.push({type: "achat", ...a});
+    tout.reverse().sort((x, y) => trierDate(y, x) || (x.type === "achat") - (y.type === "achat"));
+    let mois = "", h = entete("Historique") + `<div class="filtres">${[["tout", "Tout"], ["sacs", "Sacs versés"], ["achats", "Achats"]].map(([id, n]) => `<button ${act("filtre", id)} aria-pressed="${filtre === id}">${n}</button>`).join("")}</div>`;
+    if (filtre !== "achats" && D.achats.length) h += `<button class="bouton neutre" ${act("sac")}>➕ Ajouter un sac oublié</button>`;
+    if (filtre === "achats") h += `<button class="bouton" ${act("achat")}>🛒 Ajouter un achat</button>`;
+    if (!tout.length) return h + `<p class="doux">Rien pour l'instant.</p>`;
+    h += `<p class="doux petit">Touche une ligne pour la corriger ou la supprimer.</p>`;
+    for (const e of tout.slice(0, limite)) {
+      if (e.date.slice(0, 7) !== mois) {
+        mois = e.date.slice(0, 7);
+        h += `<div class="mois">${dateTxt(e.date, {month: "long", year: "numeric"}).replace(/^./, c => c.toUpperCase())}</div>`;
+      }
+      const jour = dateTxt(e.date, {weekday: "long", day: "numeric", month: "long"}).replace(/^./, c => c.toUpperCase());
+      h += e.type === "sac"
+        ? `<button class="entree" ${act("sac", e.id)}><span class="ic">🔥</span><span class="corps"><b>${jour}</b><span class="doux petit">1 sac de ${nb(poidsSac(e), 2)} kg${e.heure ? " · " + heureTxt(e.heure) : ""}</span></span><span aria-hidden="true">✏️</span></button>`
+        : `<button class="entree" style="background:var(--violet)" ${act("achat", e.id)}><span class="ic">🛒</span><span class="corps"><b>${jour}</b><span class="petit">${sacsTxt(e.sacs)} de ${nb(e.poids, 2)} kg · ${euros(e.prix)}</span>${e.fournisseur ? `<span class="doux petit">${esc(e.fournisseur)}</span>` : ""}</span><span aria-hidden="true">✏️</span></button>`;
+    }
+    return h + (tout.length > limite ? `<button class="bouton neutre" ${act("plus")}>Voir la suite</button>` : "");
+  },
+  statistiques: () => entete("Statistiques") + `<section class="carte"><h2>📊 Bientôt</h2><p>Les graphiques par jour et par mois, le coût, la comparaison des hivers et la température arriveront dans une prochaine version.</p><p>Tout ce que tu enregistres dès maintenant sera pris en compte.</p></section>`,
+  entretien: () => entete("Entretien") + `<section class="carte"><h2>🧹 Bientôt</h2><p>Le nettoyage du poêle, le ramonage et l'entretien annuel arriveront dans une prochaine version.</p></section>`,
+  reglages() {
+    let avant = null; try { avant = localStorage.getItem(CLE_AVANT); } catch (_) {}
+    return entete("Sauvegarde et réglages") +
+    `<section class="carte"><h2>💾 Sauvegarder mes données</h2><p class="petit">Tes données sont seulement dans ce téléphone. Garde une copie ailleurs, par exemple dans Google Drive.</p><p class="petit"><b>Dernière sauvegarde :</b> ${D.derniereSauvegarde ? dateLongue(D.derniereSauvegarde) : "jamais"}</p>
+    ${peutPartager() ? `<button class="bouton principal" ${act("partager")}>Envoyer vers Google Drive</button>` : ""}
+    <button class="bouton ${peutPartager() ? "neutre" : "principal"}" ${act("telecharger")}>Enregistrer dans le téléphone</button>
+    <label style="margin:0">Me le rappeler<select id="rappelJours">${[[7, "toutes les semaines"], [15, "tous les 15 jours"], [30, "tous les 30 jours"], [90, "tous les 3 mois"]].map(([v, n]) => `<option value="${v}" ${v === D.reglages.rappelJours ? "selected" : ""}>${n}</option>`).join("")}</select></label></section>
+    <section class="carte"><h2>📂 Restaurer une sauvegarde</h2><p class="petit">Remplace le contenu de l'application par celui du fichier. Tu verras un résumé avant de confirmer.</p><button class="bouton neutre" ${act("choisirFichier")}>Choisir un fichier</button>
+    ${avant ? `<button class="bouton neutre" ${act("defaireRestauration")}>↩ Revenir à avant la dernière restauration</button>` : ""}</section>
+    <section class="carte"><h2>📦 Place de stockage</h2><label>Nombre de sacs quand c'est plein<input id="capacite" inputmode="numeric" value="${D.reglages.capacite}"></label><p class="erreur" id="erreurCapacite"></p><button class="bouton neutre" style="margin:0" ${act("capacite")}>Enregistrer</button></section>
+    <section class="carte petit"><h2>ℹ️ Comment sont faits les calculs</h2><p><b>Brûlés, achetés et coût :</b> du 1er juillet au 30 juin, pour compter les achats de l'été avec l'hiver qui suit.</p><p><b>Rythme :</b> kilos versés pendant les 28 derniers jours, divisés par 28. Après une longue pause, le calcul repart de la reprise.</p><p style="margin:0"><b>Fin estimée :</b> kilos restants divisés par le rythme, sans pause l'été.</p></section>
+    <p class="doux petit" style="text-align:center">Version ${VERSION_APPLI}</p>`;
+  }
+};
+function rappel() {
+  if (bloque || !D.achats.length) return "";
+  const depuis = D.derniereSauvegarde, jours = ecartJours(depuis || D.premierUsage, aujourdhui());
+  if (depuis && jours < D.reglages.rappelJours) return "";
+  return `<section class="carte alerte"><p><b>💾 Pense à sauvegarder.</b> ${depuis ? `Ta dernière copie date de ${sing(jours)}.` : "Tu n'as encore aucune copie de tes données."}</p><button class="bouton" ${act("page", "reglages")}>Faire une sauvegarde</button></section>`;
+}
+const sing = j => j + (j > 1 ? " jours" : " jour");
+
+let minuterie;
+function annonce(texte, bouton, action) {
+  const b = $("#bulle"); clearTimeout(minuterie);
+  b.textContent = ""; const s = document.createElement("span"); s.textContent = texte; b.append(s);
+  if (bouton) { const x = document.createElement("button"); x.textContent = bouton; x.onclick = () => { b.hidden = true; action(); }; b.append(x); }
+  b.hidden = false; minuterie = setTimeout(() => b.hidden = true, bouton ? 8000 : 5000);
+}
+
+/* ---------- Fenêtres ---------- */
+const fenetre = $("#fenetre");
+let quandValide = null;
+function ouvrir(html, valider) {
+  quandValide = valider; $("#bulle").hidden = true;
+  fenetre.innerHTML = `<form novalidate>${html}</form>`;
+  if (!fenetre.open) fenetre.showModal();
+  fenetre.scrollTop = 0;
+}
+fenetre.addEventListener("submit", e => { e.preventDefault(); if (quandValide) quandValide(); });
+const erreur = t => { $("#erreur").textContent = t; $("#erreur").scrollIntoView({block: "nearest"}); };
+const finForm = (texte = "Enregistrer") => `<p class="erreur" id="erreur" role="alert"></p><div class="fini"><button type="button" class="bouton neutre" ${act("fermer")}>Fermer</button><button class="bouton principal">${texte}</button></div>`;
+function confirmer(titre, texte, oui, action) {
+  ouvrir(`<h2>${titre}</h2><p>${texte}</p><div class="fini"><button type="button" class="bouton neutre" ${act("fermer")}>Non</button><button class="bouton principal">${oui}</button></div>`, () => { fenetre.close(); action(); });
+}
+const lireNombre = id => { const t = $(id).value.replace(/[\s\u00a0\u202f€]/g, "").replace(",", "."); return /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN; };
+const dateValide = t => /^\d{4}-\d\d-\d\d$/.test(t) && t >= "2000-01-01" && t <= aujourdhui();
+
+function formulaireAchat(id) {
+  const a = achat(id), dernier = [...D.achats].sort(trierDate).pop();
+  const v = a || {date: aujourdhui(), sacs: "", poids: dernier ? dernier.poids : 15, prix: "", fournisseur: ""};
+  const n = x => String(x).replace(".", ",");
+  ouvrir(`<h2>🛒 ${a ? "Corriger l'achat" : "Nouvel achat"}</h2><label>Date<input type="date" id="fDate" max="${aujourdhui()}" value="${v.date}"></label>
+  <div class="deux"><label>Nombre de sacs<input id="fSacs" inputmode="numeric" autocomplete="off" value="${v.sacs}"></label><label>Poids d'un sac (kg)<input id="fPoids" inputmode="decimal" autocomplete="off" value="${n(v.poids)}"></label></div>
+  <label style="margin-bottom:6px">Prix total payé (€)<input id="fPrix" inputmode="decimal" autocomplete="off" value="${n(v.prix)}"></label><p class="doux petit" id="fCalcul"></p>
+  <label>Fournisseur (facultatif)<input id="fFournisseur" autocomplete="off" maxlength="80" value="${esc(v.fournisseur)}"></label>${finForm()}${a ? `<button type="button" class="bouton rouge" style="margin:12px 0 0" ${act("supprimerAchat", a.id)}>Supprimer cet achat</button>` : ""}`, () => {
+    const date = $("#fDate").value, sacs = lireNombre("#fSacs"), poids = lireNombre("#fPoids"), prix = lireNombre("#fPrix"), fournisseur = $("#fFournisseur").value.trim();
+    if (!dateValide(date)) return erreur("Vérifie la date : elle ne peut pas être dans le futur.");
+    if (!Number.isInteger(sacs) || sacs < 1) return erreur("Indique un nombre de sacs, par exemple 70.");
+    if (!(poids > 0)) return erreur("Indique le poids d'un sac, par exemple 15.");
+    if (!(prix >= 0)) return erreur("Indique le prix total payé, par exemple 420 ou 419,90.");
+    const utilises = a ? D.sacs.filter(s => s.achatId === a.id).length : 0;
+    if (sacs < utilises) return erreur(`Tu as déjà versé ${sacsTxt(utilises)} de cet achat : le nombre ne peut pas être plus petit.`);
+    fenetre.close();
+    if (modifier(() => { if (a) Object.assign(achat(a.id), {date, sacs, poids, prix, fournisseur}); else D.achats.push({id: nouvelId(), date, sacs, poids, prix, fournisseur}); }))
+      annonce(a ? "Achat corrigé." : `Achat ajouté : ${sacsTxt(sacs)}.`);
+  });
+  const calcul = () => { const s = lireNombre("#fSacs"), p = lireNombre("#fPrix"), k = lireNombre("#fPoids"); $("#fCalcul").textContent = s > 0 && p >= 0 ? `Soit ${euros(p / s)} le sac` + (k > 0 ? ` et ${nb(s * k)} kg en tout` : "") : "Le prix de tous les sacs ensemble."; };
+  fenetre.querySelector("form").addEventListener("input", calcul); calcul();
+}
+const nomLot = l => `${nb(l.poids, 2)} kg, ${euros(l.prix / l.sacs)} le sac, achat du ${dateLongue(l.date)}`;
+function formulaireSac(id) {
+  const s = D.sacs.find(x => x.id === id), r = restes();
+  const lots = [...D.achats].sort(trierDate).filter(a => r.get(a.id) > 0 || (s && s.achatId === a.id));
+  if (!lots.length) return annonce("Il ne reste aucun sac en stock. Ajoute d'abord un achat.");
+  const choisi = s ? s.achatId : prochainLot().id;
+  ouvrir(`<h2>🔥 ${s ? "Corriger ce sac" : "Ajouter un sac oublié"}</h2><label>Date<input type="date" id="fDate" max="${aujourdhui()}" value="${s ? s.date : aujourdhui()}"></label><label>Heure (facultatif)<input type="time" id="fHeure" value="${s && s.heure || ""}"></label>
+  <label>Quel sac ?<select id="fLot">${lots.map(l => `<option value="${esc(l.id)}" ${l.id === choisi ? "selected" : ""}>${nomLot(l)}</option>`).join("")}</select></label>${finForm()}${s ? `<button type="button" class="bouton rouge" style="margin:12px 0 0" ${act("supprimerSac", s.id)}>Supprimer ce sac</button>` : ""}`, () => {
+    const date = $("#fDate").value, heure = $("#fHeure").value.slice(0, 5) || null, achatId = $("#fLot").value;
+    if (!dateValide(date) || (date === aujourdhui() && heure && heure > heureActuelle())) return erreur("Vérifie la date et l'heure : elles ne peuvent pas être dans le futur.");
+    fenetre.close();
+    if (modifier(() => { if (s) Object.assign(D.sacs.find(x => x.id === s.id), {date, heure, achatId}); else D.sacs.push({id: nouvelId(), date, heure, achatId}); })) annonce(s ? "Sac corrigé." : "Sac ajouté.");
+  });
+}
+function retirerSac(id) {
+  const s = D.sacs.find(x => x.id === id);
+  if (s && modifier(() => { D.sacs = D.sacs.filter(x => x.id !== id); })) annonce("Sac retiré.", "Remettre", () => modifier(() => { if (achat(s.achatId) && restes().get(s.achatId) > 0) D.sacs.push(s); }));
+}
+
+/* ---------- Sauvegarde et restauration ---------- */
+function fabriquerFichier() {
+  const contenu = {...emballer(), donnees: {...D, derniereSauvegarde: aujourdhui()}};
+  return new File([JSON.stringify(contenu, null, 1)], `mes-granules-${aujourdhui()}.txt`, {type: "text/plain"});
+}
+function peutPartager() { try { return !!navigator.canShare && navigator.canShare({files: [new File(["a"], "a.txt", {type: "text/plain"})]}); } catch (_) { return false; } }
+const noterSauvegarde = () => modifier(() => { D.derniereSauvegarde = aujourdhui(); });
+function resume(d) { return `${sacsTxt(somme(d.achats, a => a.sacs))} achetés, ${sacsTxt(d.sacs.length)} versés, <b>${sacsTxt(somme(d.achats, a => a.sacs) - d.sacs.length)} en stock</b>`; }
+function remplacer(nouveau, texte) {
+  try {
+    const ancien = localStorage.getItem(CLE);
+    if (ancien) localStorage.setItem(CLE_AVANT, ancien); else localStorage.removeItem(CLE_AVANT);
+  } catch (e) { return annonce("Le téléphone a refusé l'enregistrement. Rien n'a été changé."); }
+  bloque = false;
+  if (modifier(() => { D = nouveau; })) { aller("accueil"); annonce(texte); } else charger(), afficher();
+}
+$("#fichier").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  let d;
+  try {
+    let o; try { o = JSON.parse((await f.text()).replace(/^\ufeff/, "")); } catch (_) { throw new Error("Ce fichier n'est pas une sauvegarde de Mes granulés."); }
+    d = verifier(o);
+  } catch (x) { return ouvrir(`<h2>Fichier refusé</h2><p>${esc(x.message)}</p><p>Rien n'a été changé dans l'application.</p><button type="button" class="bouton neutre" style="margin:0" ${act("fermer")}>Fermer</button>`, null); }
+  confirmer("Restaurer ce fichier ?", `<b>Dans le fichier :</b><br>${resume(d)}<br><br><b>Dans l'application aujourd'hui :</b><br>${bloque ? "données illisibles" : resume(D)}<br><br>Le contenu du fichier remplacera celui de l'application.`, "Restaurer", () => remplacer(d, "Sauvegarde restaurée."));
+});
+
+/* ---------- Actions des boutons ---------- */
+let dernierAppui = 0;
+const ACTIONS = {
+  page: id => aller(id),
+  fermer: () => fenetre.close(),
+  filtre: id => { filtre = id; limite = 100; afficher(); },
+  plus: () => { limite += 200; afficher(); },
+  semaine: id => { semaineChoisie = semaineChoisie === id ? null : id; afficher(); },
+  achat: id => formulaireAchat(id),
+  sac: id => formulaireSac(id),
+  verser() {
+    const t = Date.now(); if (t - dernierAppui < 700) return; dernierAppui = t; /* évite un double appui involontaire */
+    const lot = prochainLot();
+    if (!lot) return annonce("Stock à zéro. Ajoute d'abord ton nouvel achat.");
+    const id = nouvelId();
+    if (!modifier(() => { D.sacs.push({id, date: aujourdhui(), heure: heureActuelle(), achatId: lot.id}); })) return;
+    try { navigator.vibrate && navigator.vibrate(40); } catch (_) {}
+    annonce(`Sac de ${nb(lot.poids, 2)} kg versé. Reste ${sacsTxt(bilan().sacs)}.`, "Annuler", () => { if (modifier(() => { D.sacs = D.sacs.filter(s => s.id !== id); })) annonce("Sac annulé."); });
+  },
+  annulerDernier() {
+    const s = [...D.sacs].sort(trierDate).pop();
+    confirmer("Annuler le dernier sac ?", `Le sac du ${dateLongue(s.date)}${s.heure ? " à " + heureTxt(s.heure) : ""} sera retiré et remis dans le stock.`, "Oui, annuler", () => retirerSac(s.id));
+  },
+  choisirLot() {
+    const actuel = prochainLot().id;
+    ouvrir(`<h2>Quel sac verses-tu ?</h2><p class="petit">Ce choix reste actif jusqu'à la fin de cet achat. Sinon, l'application prend le plus ancien.</p>` + lotsOuverts().map((l, i) => `<button type="button" class="bouton ${l.id === actuel ? "principal" : "neutre"}" ${act("lot", l.id)}>${nomLot(l)}<br><span class="petit">reste ${sacsTxt(l.reste)}${i ? "" : " · le plus ancien"}</span></button>`).join("") + `<button type="button" class="bouton neutre" style="margin:0" ${act("fermer")}>Fermer</button>`, null);
+  },
+  lot: id => { fenetre.close(); modifier(() => { D.reglages.achatChoisi = lotsOuverts()[0].id === id ? null : id; }); },
+  supprimerSac: id => { fenetre.close(); retirerSac(id); },
+  supprimerAchat(id) {
+    const n = D.sacs.filter(s => s.achatId === id).length;
+    if (n) return erreur(`Impossible : ${sacsTxt(n)} de cet achat ${n > 1 ? "ont" : "a"} déjà été versé${n > 1 ? "s" : ""}. Corrige plutôt l'achat, ou supprime d'abord ces sacs.`);
+    confirmer("Supprimer cet achat ?", nomLot(achat(id)) + ` (${sacsTxt(achat(id).sacs)})`, "Supprimer", () => { if (modifier(() => { D.achats = D.achats.filter(a => a.id !== id); })) annonce("Achat supprimé."); });
+  },
+  capacite() {
+    const v = lireNombre("#capacite");
+    if (!Number.isInteger(v) || v < 1) return $("#erreurCapacite").textContent = "Indique un nombre de sacs, par exemple 100.";
+    if (modifier(() => { D.reglages.capacite = v; })) annonce("Place de stockage enregistrée.");
+  },
+  telecharger() {
+    if (bloque) return annonce("Données illisibles : restaure d'abord une sauvegarde.");
+    const f = fabriquerFichier(), a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = f.name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    if (noterSauvegarde()) annonce("Fichier enregistré dans Téléchargements.");
+  },
+  async partager() {
+    if (bloque) return annonce("Données illisibles : restaure d'abord une sauvegarde.");
+    try { await navigator.share({files: [fabriquerFichier()]}); if (noterSauvegarde()) annonce("Sauvegarde envoyée."); }
+    catch (e) { if (e.name !== "AbortError") annonce("L'envoi n'a pas marché. Essaie « Enregistrer dans le téléphone »."); }
+  },
+  choisirFichier: () => $("#fichier").click(),
+  defaireRestauration() {
+    let d; try { d = verifier(JSON.parse(localStorage.getItem(CLE_AVANT))); } catch (_) { return annonce("Ces anciennes données sont illisibles."); }
+    confirmer("Revenir en arrière ?", `Tu retrouveras : ${resume(d)}.`, "Revenir", () => remplacer(d, "Anciennes données retrouvées."));
+  }
+};
+document.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b) ACTIONS[b.dataset.act](b.dataset.id); });
+document.addEventListener("change", e => { if (e.target.id === "rappelJours" && modifier(() => { D.reglages.rappelJours = Number(e.target.value); })) annonce("Rappel enregistré."); });
+
+/* Le bouton retour du téléphone ramène à l'écran précédent. */
+function aller(p) { if (p !== page) { location.hash = p; suivreAdresse(); } }
+function suivreAdresse() { const p = location.hash.slice(1); page = Object.hasOwn(PAGES, p) ? p : "accueil"; limite = 100; if (fenetre.open) fenetre.close(); afficher(); scrollTo(0, 0); }
+addEventListener("hashchange", () => { if ((location.hash.slice(1) || "accueil") !== page) suivreAdresse(); });
+/* Au retour dans l'application : relire les données et la date du jour. */
+const relire = () => { if (!fenetre.open && document.visibilityState === "visible" && !document.activeElement.matches("input,select")) { charger(); afficher(); } };
+document.addEventListener("visibilitychange", relire);
+addEventListener("storage", () => { fenetre.close(); charger(); afficher(); });
+
+charger(); suivreAdresse();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+</script>
+</body>
+</html>
