@@ -59,6 +59,16 @@ nav button span{display:block;font-size:22px;line-height:1.3}
 nav button[aria-current]{color:var(--accent);font-weight:700;box-shadow:inset 0 3px var(--accent)}
 .filtres{display:flex;gap:8px;margin-bottom:12px}.filtres button{flex:1;min-height:48px;background:var(--carte);border:1px solid var(--trait);padding:0}
 .filtres button[aria-pressed=true]{background:var(--accent);color:var(--fond);font-weight:700}
+.plein{height:var(--h);align-items:stretch;border-bottom:1px solid var(--trait);margin:8px 0 0}
+.plein button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0;border-radius:4px 4px 0 0}
+.plein i{width:min(24px,72%);margin:2px 0 0;min-width:3px}.plein .choisi{background:var(--fond)}
+.axe{display:flex;font-size:13px;color:var(--doux);padding-top:4px}.axe span{flex:1;width:0;display:flex;justify-content:center;white-space:nowrap}
+.lecture{margin:10px 0 0;min-height:44px}
+.hiver{margin-bottom:12px}.hiver div{height:20px;border-radius:0 4px 4px 0;background:var(--barre);min-width:3px;margin-top:4px}.hiver.autre div{background:var(--doux)}
+details{margin-top:8px}summary{min-height:44px;padding:10px 0;color:var(--accent);font-weight:600;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:right;padding:7px 4px;border-bottom:1px solid var(--trait);font-weight:400;font-variant-numeric:tabular-nums}td:first-child,th:first-child{text-align:left}
+th{color:var(--doux)}svg .col{fill:transparent;cursor:pointer}svg text{fill:var(--doux);font-size:12px}
+.fin{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--trait)}.fin b{white-space:nowrap}
 .mois{margin:18px 4px 8px;font-size:16px;color:var(--doux);font-weight:600}
 .entree{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--carte);border:1px solid var(--trait);padding:10px 14px;min-height:62px;margin-bottom:8px}
 .entree .ic{font-size:22px}.entree .corps{flex:1;min-width:0}.entree .corps span{display:block;overflow-wrap:anywhere}
@@ -78,14 +88,15 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 <div id="bulle" role="status" hidden></div>
 <nav aria-label="Menu principal"><div id="onglets"></div></nav>
 <dialog id="fenetre"></dialog>
-<input type="file" id="fichier" hidden>
+<input type="file" id="fichier" accept=".txt,text/plain" hidden>
 <script>
 "use strict";
-const VERSION_APPLI = "1.0";
+const VERSION_APPLI = "2.0";
 const VERSION_DONNEES = 1;
 /* Ne jamais changer ces noms : c'est là que sont rangées les données sur le téléphone. */
 const CLE = "mes-granules.donnees";
 const CLE_AVANT = "mes-granules.avant-restauration";
+const CLE_METEO = "mes-granules.meteo"; /* températures : se retéléchargent, donc hors sauvegarde */
 const CLE_ILLISIBLE = "mes-granules.illisible";
 
 const $ = s => document.querySelector(s);
@@ -111,7 +122,7 @@ const heureTxt = h => h ? h.replace(":", "\u00a0h\u00a0") : "";
 const debutSaison = t => { const a = Number(t.slice(0, 4)); return (t.slice(5, 7) >= "07" ? a : a - 1) + "-07-01"; };
 
 /* ---------- Données ---------- */
-const vide = () => ({achats: [], sacs: [], reglages: {capacite: 100, rappelJours: 30, achatChoisi: null}, derniereSauvegarde: null, premierUsage: aujourdhui()});
+const vide = () => ({achats: [], sacs: [], reglages: {capacite: 100, rappelJours: 30, achatChoisi: null, ville: null}, derniereSauvegarde: null, premierUsage: aujourdhui()});
 let D, bloque = false;
 
 function verifier(o) {
@@ -138,6 +149,7 @@ function verifier(o) {
   const base = vide(), r = {...base.reglages, ...(objet(d.reglages) ? d.reglages : {})};
   if (!(Number.isInteger(r.capacite) && r.capacite > 0)) r.capacite = base.reglages.capacite;
   if (!(Number.isInteger(r.rappelJours) && r.rappelJours > 0)) r.rappelJours = base.reglages.rappelJours;
+  if (!(objet(r.ville) && typeof r.ville.nom === "string" && Math.abs(r.ville.lat) <= 90 && Math.abs(r.ville.lon) <= 180)) r.ville = null;
   if (d.derniereSauvegarde != null && !estDate(d.derniereSauvegarde)) faux("La date de sauvegarde du fichier est abîmée.");
   return {...base, ...d, premierUsage: estDate(d.premierUsage) ? d.premierUsage : base.premierUsage, reglages: r};
 }
@@ -228,7 +240,95 @@ function semaines(jour = aujourdhui()) {
   });
 }
 
+/* ---------- Statistiques ---------- */
+const parMois = {month: "long", year: "numeric"};
+const premierDuMois = t => t.slice(0, 8) + "01";
+const moisSuivant = (t, n) => { const d = versDate(premierDuMois(t)); d.setMonth(d.getMonth() + n); return enTexte(d); };
+const saisonSuivante = d => (Number(d.slice(0, 4)) + 1) + "-07-01";
+const nomSaison = d => d.slice(0, 4) + "/" + String(Number(d.slice(0, 4)) + 1).slice(2);
+const total = l => ({sacs: l.length, kg: somme(l, poidsSac), cout: somme(l, coutSac)});
+const entre = (a, b) => D.sacs.filter(s => s.date >= a && s.date <= b);
+const saisons = () => [...new Set([...D.sacs.map(s => debutSaison(s.date)), debutSaison(aujourdhui())])].sort().reverse();
+/* Période de chauffe d'un hiver : du premier sac à aujourd'hui, ou au dernier sac si le poêle est arrêté depuis plus de 14 jours. */
+function periode(saison, jour = aujourdhui()) {
+  const dates = entre(saison, plusJours(saisonSuivante(saison), -1)).map(s => s.date).sort();
+  if (!dates.length) return null;
+  const dernier = dates[dates.length - 1];
+  const fin = jour < saisonSuivante(saison) && jour > dernier && ecartJours(dernier, jour) <= 14 ? jour : dernier;
+  return {debut: dates[0], fin, jours: ecartJours(dates[0], fin) + 1};
+}
+/* Découpe une période en semaines (lundi) ou en mois, sans trou. */
+function tranches(debut, fin, pas) {
+  const liste = [];
+  let t = pas === "mois" ? premierDuMois(debut) : pas === "semaine" ? lundi(debut) : debut;
+  while (t <= fin) {
+    const suite = pas === "mois" ? moisSuivant(t, 1) : plusJours(t, pas === "semaine" ? 7 : 1);
+    liste.push({debut: t, fin: plusJours(suite, -1), ...total(entre(t, plusJours(suite, -1)))});
+    t = suite;
+  }
+  return liste;
+}
+/* Même stock, mais sans compter les jours de mai à septembre. */
+function finAvecPause(jour = aujourdhui()) {
+  const kg = somme(lotsOuverts(), l => l.reste * l.poids), r = rythme(jour).kg;
+  if (!(r > 0) || !(kg > 0)) return null;
+  let jours = Math.floor(kg / r + 1e-9), t = jour;
+  if (jours > 3650) return null;
+  while (jours > 0) { t = plusJours(t, 1); if (t.slice(5, 7) < "05" || t.slice(5, 7) > "09") jours--; }
+  return t;
+}
+
+/* ---------- Météo (service gratuit Open-Meteo, sans compte) ---------- */
+let meteo = {}, meteoEtat = "";
+const cleVille = v => v.lat + "," + v.lon;
+function lireMeteo() {
+  const v = D.reglages.ville; meteo = {};
+  if (!v) return null;
+  try { const m = JSON.parse(localStorage.getItem(CLE_METEO)); if (m && m.lieu === cleVille(v) && m.jours) { meteo = m.jours; return m; } } catch (_) {}
+  return null;
+}
+async function appeler(adresse) {
+  const stop = new AbortController(), t = setTimeout(() => stop.abort(), 15000);
+  try { const r = await fetch(adresse, {signal: stop.signal, referrerPolicy: "no-referrer"}); if (!r.ok) throw new Error("réponse " + r.status); return await r.json(); }
+  finally { clearTimeout(t); }
+}
+async function majMeteo() {
+  const v = D.reglages.ville;
+  if (!v || !D.sacs.length || meteoEtat === "charge") return;
+  const cache = lireMeteo(), jour = aujourdhui(), hier = plusJours(jour, -1);
+  const debut = lundi(D.sacs.reduce((m, s) => s.date < m ? s.date : m, jour));
+  if (cache && cache.maj === jour && cache.debut <= debut) return;
+  meteoEtat = "charge"; afficher();
+  try {
+    const recent = plusJours(jour, -90), jours = {...meteo}, lieu = `latitude=${v.lat}&longitude=${v.lon}&daily=temperature_2m_mean&timezone=auto`, demandes = [];
+    const ajouter = o => { const d = o && o.daily; if (!d || !Array.isArray(d.time) || !Array.isArray(d.temperature_2m_mean)) throw new Error("réponse inattendue"); d.time.forEach((t, i) => { if (t <= hier && Number.isFinite(d.temperature_2m_mean[i])) jours[t] = d.temperature_2m_mean[i]; }); };
+    let ancien = debut; while (ancien < recent && Number.isFinite(jours[ancien])) ancien = plusJours(ancien, 1);
+    if (ancien < recent) demandes.push(appeler(`https://archive-api.open-meteo.com/v1/archive?${lieu}&start_date=${ancien}&end_date=${plusJours(recent, 1)}`));
+    demandes.push(appeler(`https://api.open-meteo.com/v1/forecast?${lieu}&past_days=90&forecast_days=1`));
+    (await Promise.all(demandes)).forEach(ajouter);
+    meteoEtat = "";
+    if (D.reglages.ville && cleVille(D.reglages.ville) === cleVille(v)) {
+      meteo = jours;
+      try { localStorage.setItem(CLE_METEO, JSON.stringify({lieu: cleVille(v), maj: jour, debut, jours})); } catch (_) {}
+    } else setTimeout(majMeteo);
+  } catch (e) { meteoEtat = "erreur"; }
+  if (page === "statistiques") afficher();
+}
+/* Une ligne par semaine : température moyenne et kilos par jour, sur les seuls jours de chauffe connus. */
+function semainesMeteo(p) {
+  const hier = plusJours(aujourdhui(), -1);
+  return tranches(p.debut, p.fin, "semaine").map(s => {
+    const a = s.debut < p.debut ? p.debut : s.debut, b = s.fin > p.fin ? p.fin : s.fin, t = [];
+    for (let j = a; j <= b; j = plusJours(j, 1)) if (j <= hier && Number.isFinite(meteo[j])) t.push(meteo[j]);
+    const jours = ecartJours(a, b) + 1;
+    return {...s, jours, kgJour: s.kg / jours, temp: t.length ? somme(t, x => x) / t.length : null, entiere: jours === 7 && t.length === 7};
+  });
+}
+const PALIERS = [[-99, 0, "Moins de 0 °C"], [0, 5, "De 0 à 5 °C"], [5, 10, "De 5 à 10 °C"], [10, 15, "De 10 à 15 °C"], [15, 99, "Plus de 15 °C"]];
+const paliers = l => PALIERS.map(([a, b, nom]) => { const x = l.filter(s => s.entiere && s.temp >= a && s.temp < b); return {nom, semaines: x.length, kgJour: x.length ? somme(x, s => s.kgJour) / x.length : 0}; }).filter(x => x.semaines);
+
 /* ---------- Écrans ---------- */
+let saisonVue = null, pas = "semaine", moisVu = null, choix = {};
 let page = "accueil", filtre = "tout", limite = 100, semaineChoisie = null;
 const ONGLETS = [["accueil", "🏠", "Accueil"], ["historique", "🕘", "Historique"], ["statistiques", "📊", "Statistiques"], ["entretien", "🧹", "Entretien"]];
 const act = (nom, id) => `data-act="${nom}"` + (id === undefined ? "" : ` data-id="${esc(id)}"`);
@@ -280,7 +380,35 @@ const PAGES = {
     }
     return h + (tout.length > limite ? `<button class="bouton neutre" ${act("plus")}>Voir la suite</button>` : "");
   },
-  statistiques: () => entete("Statistiques") + `<section class="carte"><h2>📊 Bientôt</h2><p>Les graphiques par jour et par mois, le coût, la comparaison des hivers et la température arriveront dans une prochaine version.</p><p>Tout ce que tu enregistres dès maintenant sera pris en compte.</p></section>`,
+  statistiques() {
+    if (!D.sacs.length) return entete("Statistiques") + `<section class="carte"><p style="margin:0">Les graphiques apparaîtront dès ton premier sac versé.</p></section>`;
+    const toutes = saisons(), saison = toutes.includes(saisonVue) ? saisonVue : periode(toutes[0]) ? toutes[0] : toutes[1], p = periode(saison);
+    let h = entete("Statistiques", toutes.length > 1 ? "" : `<span class="doux petit">Hiver ${nomSaison(saison)}</span>`) +
+      (toutes.length > 1 ? `<label>Hiver affiché<select id="hiver">${toutes.map(x => `<option value="${x}" ${x === saison ? "selected" : ""}>${nomSaison(x)}</option>`).join("")}</select></label>` : "");
+    if (!p) return h + `<section class="carte"><p style="margin:0">Aucun sac versé pendant cet hiver.</p></section>` + cartesHivers(toutes, saison);
+    const t = total(entre(p.debut, p.fin));
+    h += `<section class="tuiles"><div class="tuile" style="background:var(--corail)"><span>🔥 Brûlés</span><b>${sacsTxt(t.sacs)}</b></div><div class="tuile" style="background:var(--violet)"><span>⚖️ Poids</span><b>${nb(t.kg)} kg</b></div>
+    <div class="tuile" style="background:var(--vert)"><span>💶 Coût</span><b>${euros(t.cout)}</b></div><div class="tuile" style="background:var(--ambre)"><span>📅 Par jour</span><b>${euros(t.cout / p.jours)}</b></div></section>
+    <p class="doux petit">Moyenne sur ${sing(p.jours)}, du ${dateTxt(p.debut)} au ${dateTxt(p.fin)}.</p>`;
+    /* Consommation */
+    let barres, nav = "";
+    if (pas === "jour") {
+      const min = premierDuMois(p.debut), max = premierDuMois(p.fin), m = moisVu && moisVu >= min && moisVu <= max ? moisVu : max;
+      nav = `<div class="ligne"><button class="rond" ${act("mois", moisSuivant(m, -1))} ${m <= min ? "disabled style='opacity:.3'" : ""} aria-label="Mois précédent">◀</button><b>${maj(dateTxt(m, parMois))}</b><button class="rond" ${act("mois", moisSuivant(m, 1))} ${m >= max ? "disabled style='opacity:.3'" : ""} aria-label="Mois suivant">▶</button></div>`;
+      barres = tranches(m, plusJours(moisSuivant(m, 1), -1), "jour").map((x, i) => ({...x, court: i === 0 || (i + 1) % 5 === 0 && i < 30 ? String(i + 1) : "", long: maj(dateTxt(x.debut, {weekday: "long", day: "numeric", month: "long"}))}));
+    } else {
+      const l = tranches(p.debut, p.fin, pas), saut = pas === "mois" ? Math.ceil(l.length / 8) : Math.ceil(l.length / (l.length > 7 ? 6 : 7));
+      barres = l.map((x, i) => ({...x, court: i % saut ? "" : pas === "mois" ? dateTxt(x.debut, {month: "short"}) : jourMois(x.debut), long: pas === "mois" ? maj(dateTxt(x.debut, parMois)) : `Du ${dateTxt(x.debut)} au ${dateTxt(x.fin)}`}));
+    }
+    h += `<section class="carte"><h2>Sacs brûlés</h2><div class="filtres">${[["jour", "Jour"], ["semaine", "Semaine"], ["mois", "Mois"]].map(([id, n]) => `<button ${act("pas", id)} aria-pressed="${pas === id}">${n}</button>`).join("")}</div>${nav}` +
+      graphique("conso", barres, x => x.sacs, x => nb(x.sacs), x => `${sacsTxt(x.sacs)}, ${nb(x.kg)} kg, ${euros(x.cout)}`, pas === "jour") + `</section>`;
+    const mois = tranches(p.debut, p.fin, "mois"), sautMois = Math.ceil(mois.length / 8);
+    h += `<section class="carte"><h2>Coût par mois</h2>` + graphique("cout", mois.map((x, i) => ({...x, court: i % sautMois ? "" : dateTxt(x.debut, {month: "short"}), long: maj(dateTxt(x.debut, parMois))})), x => x.cout, x => nb(x.cout, 0) + " €", x => `${euros(x.cout)} pour ${sacsTxt(x.sacs)}`) + `</section>`;
+    h += carteMeteo(p) + cartesHivers(toutes, saison);
+    const b = bilan(), pause = finAvecPause();
+    if (b.fin) h += `<section class="carte"><h2>Fin estimée du stock</h2><p class="petit doux">Au rythme actuel de ${nb(b.rythmeKg)} kg par jour.</p><div class="fin"><span>Sans jamais arrêter le poêle</span><b>${dateTxt(b.fin, COURTE)}</b></div><div class="fin"><span>Poêle arrêté de mai à septembre</span><b>${dateTxt(pause, COURTE)}</b></div></section>`;
+    return h;
+  },
   entretien: () => entete("Entretien") + `<section class="carte"><h2>🧹 Bientôt</h2><p>Le nettoyage du poêle, le ramonage et l'entretien annuel arriveront dans une prochaine version.</p></section>`,
   reglages() {
     let avant = null; try { avant = localStorage.getItem(CLE_AVANT); } catch (_) {}
@@ -296,6 +424,55 @@ const PAGES = {
     <p class="doux petit" style="text-align:center">Version ${VERSION_APPLI}</p>`;
   }
 };
+const maj = t => t.replace(/^./, c => c.toUpperCase());
+const COURTE = {day: "numeric", month: "short", year: "numeric"};
+const tableau = (titres, lignes) => `<details><summary>Voir les chiffres</summary><table><tr>${titres.map(t => `<th>${t}</th>`).join("")}</tr>${lignes.map(l => `<tr>${l.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></details>`;
+/* Graphique en barres : toucher une barre affiche son détail dessous. */
+function graphique(nom, liste, valeur, etiquette, detail, sansZero) {
+  const max = Math.max(1, ...liste.map(valeur)), c = liste.find(x => x.debut === choix[nom]), jour = aujourdhui();
+  return `<div class="barres plein" style="--h:150px">${liste.map(x => `<button ${act("barre", nom + "|" + x.debut)} class="${x.fin >= jour && x.debut <= jour && x.debut !== x.fin ? "encours" : ""} ${x === c ? "choisi" : ""}" aria-label="${x.long} : ${detail(x)}">${liste.length <= 9 ? etiquette(x) : ""}<i style="height:${valeur(x) / max * 118}px;${valeur(x) ? "" : "min-width:0;width:0"}"></i></button>`).join("")}</div>
+  <div class="axe" aria-hidden="true">${liste.map(x => `<span>${x.court}</span>`).join("")}</div>
+  <p class="petit lecture">${c ? `<b>${detail(c)}</b><br>${c.long}` : `<span class="doux">Touche une barre pour voir le détail.</span>`}</p>` +
+  tableau(["Période", "Sacs", "Kilos", "Coût"], liste.filter(x => !sansZero || x.sacs).map(x => [x.long, x.sacs, nb(x.kg), euros(x.cout)]));
+}
+function cartesHivers(toutes, vue) {
+  const l = toutes.map(x => ({x, p: periode(x)})).filter(o => o.p).map(o => ({...o, ...total(entre(o.x, plusJours(saisonSuivante(o.x), -1)))}));
+  let h = `<section class="carte"><h2>Comparaison des hivers</h2>`;
+  const max = Math.max(1, ...l.map(o => o.kg));
+  h += l.map(o => `<div class="hiver ${o.x === vue ? "" : "autre"}"><span class="ligne"><b>${nomSaison(o.x)}</b><span class="petit">${nb(o.kg)} kg · ${euros(o.cout)}</span></span><div style="width:${o.kg / max * 100}%"></div></div>`).join("");
+  if (l.length < 2) return h + `<p class="petit doux" style="margin:0">La comparaison commencera avec ton prochain hiver.</p></section>`;
+  /* Comparaison honnête : les deux hivers arrêtés au même jour de l'année. */
+  const jour = aujourdhui(), ici = debutSaison(jour), avant = (Number(ici.slice(0, 4)) - 1) + "-07-01";
+  if (l.some(o => o.x === ici) && l.some(o => o.x === avant)) {
+    const j = plusJours(avant, ecartJours(ici, jour)), a = total(entre(ici, jour)).kg, b = total(entre(avant, j)).kg;
+    h += `<p class="petit" style="margin:0"><b>À la même date :</b> ${nb(a)} kg cet hiver, ${nb(b)} kg l'hiver dernier${b ? ` (${a > b ? "+" : ""}${nb((a - b) / b * 100, 0)} %)` : ""}.</p>`;
+  }
+  return h + `</section>`;
+}
+function carteMeteo(p) {
+  const v = D.reglages.ville, titre = `<section class="carte"><h2>Consommation et température</h2>`;
+  if (!v) return titre + `<p class="petit">Indique ta commune pour comparer tes sacs à la température extérieure. Le service gratuit Open-Meteo recevra seulement le nom et la position de la commune.</p><button class="bouton principal" style="margin:0" ${act("ville")}>📍 Choisir ma commune</button></section>`;
+  const l = semainesMeteo(p).filter((s, i) => i === 0 || s.jours >= 3), connues = l.filter(s => s.temp !== null);
+  const pied = `<div class="ligne"><span class="petit doux">📍 ${esc(v.nom)} · <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color:inherit">Météo Open-Meteo</a></span><button class="lien" ${act("ville")}>Changer</button></div></section>`;
+  const etat = meteoEtat === "charge" ? `<p class="petit doux">Chargement des températures…</p>` : meteoEtat === "erreur" ? `<p class="petit">Les températures n'ont pas pu être mises à jour.</p><button class="bouton neutre" ${act("meteo")}>Réessayer</button>` : "";
+  if (!connues.length) return titre + (etat || `<p class="petit doux">Pas encore de température disponible.</p>`) + pied;
+  const W = 340, g = 30, pasX = (W - g) / l.length, cx = i => g + pasX * (i + .5);
+  let bas = Math.floor(Math.min(...connues.map(s => s.temp)) / 5) * 5, haut = Math.ceil(Math.max(...connues.map(s => s.temp)) / 5) * 5; if (haut === bas) haut += 5;
+  const yT = t => 26 + (haut - t) / (haut - bas) * 80, maxK = Math.max(1, ...l.map(s => s.kgJour)), yK = k => 228 - k / maxK * 78, saut = Math.ceil(l.length / 7), c = l.find(s => s.debut === choix.meteo), lb = Math.min(24, pasX * .72);
+  let trace = "", leve = true; l.forEach((s, i) => { if (s.temp === null) leve = true; else { trace += (leve ? "M" : "L") + cx(i).toFixed(1) + " " + yT(s.temp).toFixed(1); leve = false; } });
+  const barre = (s, i) => { const y = yK(s.kgJour), x = cx(i) - lb / 2, r = Math.min(4, lb / 2, 228 - y); return s.kgJour ? `<path d="M${x} 228V${y + r}q0 ${-r} ${r} ${-r}h${lb - 2 * r}q${r} 0 ${r} ${r}V228z" fill="var(--barre)" ${s.entiere ? "" : 'opacity=".55"'}/>` : ""; };
+  const svg = `<svg viewBox="0 0 ${W} 250" width="100%" role="group" aria-label="Température et consommation par semaine">
+  ${c ? `<rect x="${cx(l.indexOf(c)) - pasX / 2}" y="16" width="${pasX}" height="212" fill="var(--fond)"/>` : ""}
+  <text x="0" y="12">Température moyenne (°C)</text>${[haut, bas].map(t => `<line x1="${g}" x2="${W}" y1="${yT(t)}" y2="${yT(t)}" stroke="var(--trait)"/><text x="${g - 6}" y="${yT(t) + 4}" text-anchor="end">${t}</text>`).join("")}
+  <path d="${trace}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${l.map((s, i) => s.temp === null ? "" : `<circle cx="${cx(i)}" cy="${yT(s.temp)}" r="${l.length > 20 ? 2.5 : 4}" fill="var(--accent)"/>`).join("")}
+  <text x="0" y="136">Granulés brûlés (kg par jour)</text><line x1="${g}" x2="${W}" y1="150" y2="150" stroke="var(--trait)"/><text x="${g - 6}" y="154" text-anchor="end">${nb(maxK)}</text><text x="${g - 6}" y="232" text-anchor="end">0</text>
+  ${l.map(barre).join("")}<line x1="${g}" x2="${W}" y1="228" y2="228" stroke="var(--trait)"/>
+  ${l.map((s, i) => (i % saut ? "" : `<text x="${cx(i)}" y="245" text-anchor="middle">${jourMois(s.debut)}</text>`) + `<rect class="col" x="${cx(i) - pasX / 2}" y="16" width="${pasX}" height="212" ${act("barre", "meteo|" + s.debut)}/>`).join("")}</svg>`;
+  const texteT = s => s.temp === null ? "température inconnue" : nb(s.temp) + " °C", pl = paliers(l), mp = Math.max(1, ...pl.map(x => x.kgJour));
+  return titre + etat + svg + `<p class="petit lecture">${c ? `<b>${texteT(c)}, ${nb(c.kgJour)} kg par jour</b><br>Du ${dateTxt(c.debut)} au ${dateTxt(c.fin)}` : `<span class="doux">Touche une semaine pour voir le détail. Les semaines incomplètes sont atténuées.</span>`}</p>` +
+  tableau(["Semaine du", "Température", "Kilos / jour"], l.map(s => [jourMois(s.debut), s.temp === null ? "–" : nb(s.temp) + " °C", nb(s.kgJour)])) +
+  (pl.length ? `<h2 style="font-size:17px;margin-top:12px">Selon le froid dehors</h2>` + pl.map(x => `<div class="hiver"><span class="ligne petit"><span>${x.nom}</span><span><b>${nb(x.kgJour)} kg/jour</b> <span class="doux">(${x.semaines} sem.)</span></span></span><div style="width:${x.kgJour / mp * 100}%"></div></div>`).join("") : "") + pied;
+}
 function rappel() {
   if (bloque || !D.achats.length) return "";
   const depuis = D.derniereSauvegarde, jours = ecartJours(depuis || D.premierUsage, aujourdhui());
@@ -371,6 +548,24 @@ function retirerSac(id) {
   if (s && modifier(() => { D.sacs = D.sacs.filter(x => x.id !== id); })) annonce("Sac retiré.", "Remettre", () => modifier(() => { if (achat(s.achatId) && restes().get(s.achatId) > 0) D.sacs.push(s); }));
 }
 
+/* ---------- Choix de la commune ---------- */
+let communes = [];
+function formulaireVille() {
+  communes = [];
+  ouvrir(`<h2>📍 Ma commune</h2><label>Nom de la commune<input id="fVille" autocomplete="off" maxlength="60"></label><div id="fListe" aria-live="polite"></div><p class="erreur" id="erreur" role="alert"></p><div class="fini"><button type="button" class="bouton neutre" ${act("fermer")}>Fermer</button><button class="bouton principal">Chercher</button></div>${D.reglages.ville ? `<button type="button" class="bouton rouge" style="margin:12px 0 0" ${act("oublierVille")}>Ne plus utiliser la météo</button>` : ""}`, async () => {
+    const nom = $("#fVille").value.trim(), liste = $("#fListe");
+    if (nom.length < 2) return erreur("Écris le nom de ta commune.");
+    erreur(""); liste.textContent = "Recherche…";
+    try {
+      const o = await appeler("https://geocoding-api.open-meteo.com/v1/search?count=8&language=fr&format=json&name=" + encodeURIComponent(nom));
+      if (!liste.isConnected) return;
+      communes = (o.results || []).filter(c => Number.isFinite(c.latitude) && Number.isFinite(c.longitude));
+      liste.innerHTML = communes.map((c, i) => `<button type="button" class="bouton neutre" ${act("prendreVille", i)}>${esc(c.name)}<br><span class="petit doux">${esc([c.admin2, c.country].filter(Boolean).join(", "))}</span></button>`).join("");
+      if (!communes.length) erreur("Aucune commune trouvée. Vérifie l'orthographe et les tirets.");
+    } catch (e) { if (liste.isConnected) { liste.textContent = ""; erreur("Le service météo ne répond pas. Réessaie dans un moment."); } }
+  });
+}
+
 /* ---------- Sauvegarde et restauration ---------- */
 function fabriquerFichier() {
   const contenu = {...emballer(), donnees: {...D, derniereSauvegarde: aujourdhui()}};
@@ -401,6 +596,13 @@ $("#fichier").addEventListener("change", async e => {
 /* ---------- Actions des boutons ---------- */
 let dernierAppui = 0;
 const ACTIONS = {
+  pas: id => { pas = id; delete choix.conso; afficher(); },
+  mois: id => { moisVu = id; delete choix.conso; afficher(); },
+  barre: id => { const [n, d] = id.split("|"); choix[n] = choix[n] === d ? null : d; afficher(); },
+  ville: () => formulaireVille(),
+  prendreVille(i) { const c = communes[i], a = x => Math.round(x * 100) / 100; fenetre.close(); if (modifier(() => { D.reglages.ville = {nom: String(c.name), lat: a(c.latitude), lon: a(c.longitude)}; })) { lireMeteo(); if (meteoEtat === "erreur") meteoEtat = ""; majMeteo(); } },
+  oublierVille() { fenetre.close(); if (modifier(() => { D.reglages.ville = null; })) { meteo = {}; try { localStorage.removeItem(CLE_METEO); } catch (_) {} } },
+  meteo: () => { meteoEtat = ""; majMeteo(); },
   page: id => aller(id),
   fermer: () => fenetre.close(),
   filtre: id => { filtre = id; limite = 100; afficher(); },
@@ -455,14 +657,16 @@ const ACTIONS = {
   }
 };
 document.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b) ACTIONS[b.dataset.act](b.dataset.id); });
-document.addEventListener("change", e => { if (e.target.id === "rappelJours" && modifier(() => { D.reglages.rappelJours = Number(e.target.value); })) annonce("Rappel enregistré."); });
+document.addEventListener("change", e => {
+  if (e.target.id === "hiver") { saisonVue = e.target.value; choix = {}; moisVu = null; afficher(); }
+  if (e.target.id === "rappelJours" && modifier(() => { D.reglages.rappelJours = Number(e.target.value); })) annonce("Rappel enregistré."); });
 
 /* Le bouton retour du téléphone ramène à l'écran précédent. */
 function aller(p) { if (p !== page) { location.hash = p; suivreAdresse(); } }
-function suivreAdresse() { const p = location.hash.slice(1); page = Object.hasOwn(PAGES, p) ? p : "accueil"; limite = 100; if (fenetre.open) fenetre.close(); afficher(); scrollTo(0, 0); }
+function suivreAdresse() { const p = location.hash.slice(1); page = Object.hasOwn(PAGES, p) ? p : "accueil"; limite = 100; if (fenetre.open) fenetre.close(); if (page === "statistiques") lireMeteo(); afficher(); scrollTo(0, 0); if (page === "statistiques") majMeteo(); }
 addEventListener("hashchange", () => { if ((location.hash.slice(1) || "accueil") !== page) suivreAdresse(); });
 /* Au retour dans l'application : relire les données et la date du jour. */
-const relire = () => { if (!fenetre.open && document.visibilityState === "visible" && !document.activeElement.matches("input,select")) { charger(); afficher(); } };
+const relire = () => { if (!fenetre.open && document.visibilityState === "visible" && !document.activeElement.matches("input,select")) { charger(); if (page === "statistiques") lireMeteo(); afficher(); if (page === "statistiques") majMeteo(); } };
 document.addEventListener("visibilitychange", relire);
 addEventListener("storage", () => { fenetre.close(); charger(); afficher(); });
 
