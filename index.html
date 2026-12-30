@@ -67,8 +67,12 @@ nav button[aria-current]{color:var(--accent);font-weight:700;box-shadow:inset 0 
 .hiver{margin-bottom:12px}.hiver div{height:20px;border-radius:0 4px 4px 0;background:var(--barre);min-width:3px;margin-top:4px}.hiver.autre div{background:var(--doux)}
 details{margin-top:8px}summary{min-height:44px;padding:10px 0;color:var(--accent);font-weight:600;cursor:pointer}
 table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:right;padding:7px 4px;border-bottom:1px solid var(--trait);font-weight:400;font-variant-numeric:tabular-nums}td:first-child,th:first-child{text-align:left}
-th{color:var(--doux)}svg .col{fill:transparent;cursor:pointer}svg text{fill:var(--doux);font-size:12px}
+th{color:var(--doux)}svg .col{fill:transparent;cursor:pointer}svg[role=group] text{fill:var(--doux);font-size:12px}
 .fin{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--trait)}.fin b{white-space:nowrap}
+.stockbas{background:var(--orange);color:var(--sur-orange);border:0}.stockbas b{font-size:19px}.stockbas p{margin:4px 0 0}
+.entree.avis{background:var(--ambre);border:0;margin-bottom:12px}
+.etat{border-radius:99px;padding:4px 12px;font-size:14px;font-weight:700;background:var(--carte);white-space:nowrap}.etat.retard{background:var(--orange);color:var(--sur-orange)}
+.jauge{height:10px;border-radius:5px;background:var(--carte);margin:10px 0;overflow:hidden}.jauge div{height:100%;background:var(--accent);border-radius:5px}.jauge.retard div{background:var(--barre)}
 .mois{margin:18px 4px 8px;font-size:16px;color:var(--doux);font-weight:600}
 .entree{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--carte);border:1px solid var(--trait);padding:10px 14px;min-height:62px;margin-bottom:8px}
 .entree .ic{font-size:22px}.entree .corps{flex:1;min-width:0}.entree .corps span{display:block;overflow-wrap:anywhere}
@@ -91,7 +95,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 <input type="file" id="fichier" accept=".txt,text/plain" hidden>
 <script>
 "use strict";
-const VERSION_APPLI = "2.0";
+const VERSION_APPLI = "3.0";
 const VERSION_DONNEES = 1;
 /* Ne jamais changer ces noms : c'est là que sont rangées les données sur le téléphone. */
 const CLE = "mes-granules.donnees";
@@ -115,14 +119,20 @@ const versDate = t => { const [a, m, j] = t.split("-").map(Number); return new D
 const plusJours = (t, n) => { const d = versDate(t); d.setDate(d.getDate() + n); return enTexte(d); };
 const ecartJours = (a, b) => Math.round((Date.parse(b + "T00:00Z") - Date.parse(a + "T00:00Z")) / 86400000);
 const lundi = t => plusJours(t, -((versDate(t).getDay() + 6) % 7));
-const dateTxt = (t, options) => versDate(t).toLocaleDateString("fr-FR", options || {day: "numeric", month: "long"});
+const dateTxt = (t, options) => versDate(t).toLocaleDateString("fr-FR", options || {day: "numeric", month: "long"}).replace(/\b1 (?=[a-zéû])/, "1er ");
 const dateLongue = t => dateTxt(t, {day: "numeric", month: "long", year: "numeric"});
 const jourMois = t => Number(t.slice(8)) + "/" + t.slice(5, 7);
 const heureTxt = h => h ? h.replace(":", "\u00a0h\u00a0") : "";
 const debutSaison = t => { const a = Number(t.slice(0, 4)); return (t.slice(5, 7) >= "07" ? a : a - 1) + "-07-01"; };
 
+const ENTRETIENS = {
+  nettoyage: {ic: "🧹", nom: "Nettoyage du poêle", unite: "jour", fond: "--corail", aide: "Cendres, creuset et vitre."},
+  ramonage: {ic: "🏠", nom: "Ramonage", unite: "mois", fond: "--bleu", aide: "Obligatoire au moins une fois par an. Ta commune ou ton assurance peut en demander deux."},
+  annuel: {ic: "🔧", nom: "Entretien annuel", unite: "mois", fond: "--vert", aide: "Contrôle complet du poêle par un professionnel."}
+};
+
 /* ---------- Données ---------- */
-const vide = () => ({achats: [], sacs: [], reglages: {capacite: 100, rappelJours: 30, achatChoisi: null, ville: null}, derniereSauvegarde: null, premierUsage: aujourdhui()});
+const vide = () => ({achats: [], sacs: [], entretiens: [], reglages: {capacite: 100, rappelJours: 30, achatChoisi: null, ville: null, seuil: 20, intervalles: {nettoyage: 7, ramonage: 12, annuel: 12}}, derniereSauvegarde: null, premierUsage: aujourdhui()});
 let D, bloque = false;
 
 function verifier(o) {
@@ -146,12 +156,21 @@ function verifier(o) {
     compte.set(s.achatId, compte.get(s.achatId) - 1);
     if (compte.get(s.achatId) < 0) faux("Le fichier contient plus de sacs versés que de sacs achetés.");
   }
+  if (d.entretiens != null && !Array.isArray(d.entretiens)) faux("Les entretiens du fichier sont abîmés.");
+  const vus = new Set();
+  for (const e of d.entretiens || []) {
+    if (!objet(e) || typeof e.id !== "string" || !e.id || vus.has(e.id) || !Object.hasOwn(ENTRETIENS, e.type) || !estDate(e.date)) faux("Un entretien du fichier est abîmé.");
+    vus.add(e.id);
+  }
   const base = vide(), r = {...base.reglages, ...(objet(d.reglages) ? d.reglages : {})};
   if (!(Number.isInteger(r.capacite) && r.capacite > 0)) r.capacite = base.reglages.capacite;
   if (!(Number.isInteger(r.rappelJours) && r.rappelJours > 0)) r.rappelJours = base.reglages.rappelJours;
+  if (!(Number.isInteger(r.seuil) && r.seuil >= 0)) r.seuil = base.reglages.seuil;
+  r.intervalles = {...base.reglages.intervalles, ...(objet(r.intervalles) ? r.intervalles : {})};
+  for (const t in ENTRETIENS) if (!(Number.isInteger(r.intervalles[t]) && r.intervalles[t] > 0)) r.intervalles[t] = base.reglages.intervalles[t];
   if (!(objet(r.ville) && typeof r.ville.nom === "string" && Math.abs(r.ville.lat) <= 90 && Math.abs(r.ville.lon) <= 180)) r.ville = null;
   if (d.derniereSauvegarde != null && !estDate(d.derniereSauvegarde)) faux("La date de sauvegarde du fichier est abîmée.");
-  return {...base, ...d, premierUsage: estDate(d.premierUsage) ? d.premierUsage : base.premierUsage, reglages: r};
+  return {...base, ...d, entretiens: d.entretiens || [], premierUsage: estDate(d.premierUsage) ? d.premierUsage : base.premierUsage, reglages: r};
 }
 const emballer = () => ({format: "mes-granules", version: VERSION_DONNEES, donnees: D});
 
@@ -278,6 +297,29 @@ function finAvecPause(jour = aujourdhui()) {
   return t;
 }
 
+/* ---------- Entretien ---------- */
+/* Ajoute des mois en gardant le jour, ou le dernier jour du mois s'il n'existe pas (31 août + 6 mois = 28 février). */
+function plusMois(t, n) {
+  const d = versDate(t), jour = d.getDate();
+  d.setDate(1); d.setMonth(d.getMonth() + n);
+  d.setDate(Math.min(jour, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+  return enTexte(d);
+}
+const duree = (n, unite) => unite === "mois" ? n + " mois" : sing(n);
+/* etat : "jamais", "retard", "bientot", "arret" (nettoyage inutile, poêle éteint) ou "ajour" */
+function etatEntretien(type, jour = aujourdhui()) {
+  const e = ENTRETIENS[type], n = D.reglages.intervalles[type];
+  const dernier = D.entretiens.filter(x => x.type === type).map(x => x.date).sort().pop() || null;
+  if (!dernier) return {etat: "jamais", dernier: null, prochain: null};
+  const prochain = e.unite === "mois" ? plusMois(dernier, n) : plusJours(dernier, n), reste = ecartJours(jour, prochain);
+  const depuis = D.sacs.filter(s => s.date > dernier && s.date <= jour);
+  /* On ne réclame pas de nettoyage si aucun sac n'a été versé depuis, ou si le poêle est arrêté depuis plus de 14 jours. */
+  const arret = type === "nettoyage" && reste <= 0 && !depuis.some(s => ecartJours(s.date, jour) <= 14);
+  return {dernier, prochain, reste, sacs: depuis.length, part: Math.min(1, Math.max(0, ecartJours(dernier, jour) / ecartJours(dernier, prochain))),
+    etat: arret ? "arret" : reste <= 0 ? "retard" : type !== "nettoyage" && reste <= 30 ? "bientot" : "ajour"};
+}
+const quand = r => r === 0 ? "à faire aujourd'hui" : r < 0 ? `en retard de ${sing(-r)}` : `dans ${sing(r)}`;
+
 /* ---------- Météo (service gratuit Open-Meteo, sans compte) ---------- */
 let meteo = {}, meteoEtat = "";
 const cleVille = v => v.lat + "," + v.lon;
@@ -343,7 +385,7 @@ const PAGES = {
     const b = bilan(), pct = Math.round(b.sacs / D.reglages.capacite * 100), tour = 2 * Math.PI * 44;
     const lots = lotsOuverts(), lot = prochainLot(), dernier = [...D.sacs].sort(trierDate).pop(), liste = semaines(), max = Math.max(1, ...liste.map(s => s.sacs));
     const choix = liste.find(s => s.debut === semaineChoisie);
-    return entete("Mes granulés", `<span class="doux petit">Hiver ${b.saison}</span><button class="rond" ${act("page", "reglages")} aria-label="Sauvegarde et réglages">⚙️</button>`) + rappel() +
+    return entete("Mes granulés", `<span class="doux petit">Hiver ${b.saison}</span><button class="rond" ${act("page", "reglages")} aria-label="Sauvegarde et réglages">⚙️</button>`) + alertes(b) + rappel() +
     `<section class="carte stock"><svg viewBox="0 0 104 104" role="img" aria-label="Stock rempli à ${pct} %"><circle cx="52" cy="52" r="44" fill="none" stroke="var(--piste)" stroke-width="12"/>${b.sacs > 0 ? `<circle cx="52" cy="52" r="44" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 52 52)" stroke-dasharray="${tour * Math.min(100, pct) / 100} ${tour}"/>` : ""}<text x="52" y="59" text-anchor="middle" font-size="20" font-weight="700" fill="var(--texte)">${pct} %</text></svg>
     <div class="infos"><span class="doux petit">Stock restant</span><div class="gros">${sacsTxt(b.sacs)}</div><div>${nb(b.kg)} kg</div><div class="doux petit">${b.fin ? "Fin estimée : " + dateLongue(b.fin) : "Fin estimée : pas encore connue"}</div></div></section>` +
     (D.achats.length ? `<button class="bouton principal verser" ${act("verser")}>🔥 J'ai versé un sac</button>` : `<section class="carte"><h2>Pour commencer</h2><p>Ajoute ton premier achat de granulés, ou restaure un fichier de sauvegarde.</p><button class="bouton principal" ${act("achat")}>🛒 Ajouter un achat</button><button class="bouton neutre" ${act("choisirFichier")}>📂 Restaurer un fichier</button></section>`) +
@@ -409,7 +451,20 @@ const PAGES = {
     if (b.fin) h += `<section class="carte"><h2>Fin estimée du stock</h2><p class="petit doux">Au rythme actuel de ${nb(b.rythmeKg)} kg par jour.</p><div class="fin"><span>Sans jamais arrêter le poêle</span><b>${dateTxt(b.fin, COURTE)}</b></div><div class="fin"><span>Poêle arrêté de mai à septembre</span><b>${dateTxt(pause, COURTE)}</b></div></section>`;
     return h;
   },
-  entretien: () => entete("Entretien") + `<section class="carte"><h2>🧹 Bientôt</h2><p>Le nettoyage du poêle, le ramonage et l'entretien annuel arriveront dans une prochaine version.</p></section>`,
+  entretien() {
+    const noms = {jamais: "Jamais noté", retard: "À faire", bientot: "Bientôt", arret: "Poêle à l'arrêt", ajour: "À jour"};
+    let h = entete("Entretien");
+    for (const t in ENTRETIENS) {
+      const E = ENTRETIENS[t], e = etatEntretien(t), n = D.reglages.intervalles[t];
+      h += `<section class="carte" style="background:var(${E.fond});border:0"><div class="ligne" style="margin-bottom:8px"><h2 style="margin:0">${E.ic} ${E.nom}</h2><span class="etat ${e.etat}">${noms[e.etat]}</span></div>
+      <p class="petit">${E.aide}</p>` + (e.dernier ? `<div class="jauge ${e.etat}"><div style="width:${e.part * 100}%"></div></div><p class="petit">Dernier : <b>${dateLongue(e.dernier)}</b><br>Prochain : <b>${dateLongue(e.prochain)}</b> (${e.etat === "arret" ? "en pause" : quand(e.reste)})${t === "nettoyage" ? `<br>Sacs versés depuis : <b>${e.sacs}</b>` : ""}</p>` : `<p class="petit">Indique la date du dernier pour calculer la prochaine échéance.</p>`) +
+      `<button class="bouton principal" style="margin-bottom:4px" ${act("faitAujourdhui", t)}>✅ Fait aujourd'hui</button><div class="ligne"><button class="lien" ${act("entretienDate", t)}>Autre date</button><button class="lien" ${act("intervalle", t)}>${n === 1 ? (E.unite === "mois" ? "Tous les mois" : "Tous les jours") : `Tous les ${duree(n, E.unite)}`} ✏️</button></div></section>`;
+    }
+    const liste = [...D.entretiens].reverse().sort((x, y) => y.date.localeCompare(x.date));
+    h += `<h2 style="margin:20px 4px 8px">Historique</h2>`;
+    if (!liste.length) return h + `<p class="doux">Aucun entretien noté pour l'instant.</p>`;
+    return h + liste.slice(0, limite).map(x => `<button class="entree" ${act("entretien", x.id)}><span class="ic">${ENTRETIENS[x.type].ic}</span><span class="corps"><b>${dateLongue(x.date)}</b><span class="petit">${ENTRETIENS[x.type].nom}</span>${x.note ? `<span class="doux petit">${esc(x.note)}</span>` : ""}</span><span aria-hidden="true">✏️</span></button>`).join("") + (liste.length > limite ? `<button class="bouton neutre" ${act("plus")}>Voir la suite</button>` : "");
+  },
   reglages() {
     let avant = null; try { avant = localStorage.getItem(CLE_AVANT); } catch (_) {}
     return entete("Sauvegarde et réglages") +
@@ -420,6 +475,7 @@ const PAGES = {
     <section class="carte"><h2>📂 Restaurer une sauvegarde</h2><p class="petit">Remplace le contenu de l'application par celui du fichier. Tu verras un résumé avant de confirmer.</p><button class="bouton neutre" ${act("choisirFichier")}>Choisir un fichier</button>
     ${avant ? `<button class="bouton neutre" ${act("defaireRestauration")}>↩ Revenir à avant la dernière restauration</button>` : ""}</section>
     <section class="carte"><h2>📦 Place de stockage</h2><label>Nombre de sacs quand c'est plein<input id="capacite" inputmode="numeric" value="${D.reglages.capacite}"></label><p class="erreur" id="erreurCapacite"></p><button class="bouton neutre" style="margin:0" ${act("capacite")}>Enregistrer</button></section>
+    <section class="carte"><h2>⚠️ Alerte de stock bas</h2><label>M'alerter quand il reste ce nombre de sacs, ou moins<input id="seuil" inputmode="numeric" value="${D.reglages.seuil}"></label><p class="petit doux">Écris 0 pour ne jamais être alerté.</p><p class="erreur" id="erreurSeuil"></p><button class="bouton neutre" style="margin:0" ${act("seuil")}>Enregistrer</button></section>
     <section class="carte petit"><h2>ℹ️ Comment sont faits les calculs</h2><p><b>Brûlés, achetés et coût :</b> du 1er juillet au 30 juin, pour compter les achats de l'été avec l'hiver qui suit.</p><p><b>Rythme :</b> kilos versés pendant les 28 derniers jours, divisés par 28. Après une longue pause, le calcul repart de la reprise.</p><p style="margin:0"><b>Fin estimée :</b> kilos restants divisés par le rythme, sans pause l'été.</p></section>
     <p class="doux petit" style="text-align:center">Version ${VERSION_APPLI}</p>`;
   }
@@ -472,6 +528,16 @@ function carteMeteo(p) {
   return titre + etat + svg + `<p class="petit lecture">${c ? `<b>${texteT(c)}, ${nb(c.kgJour)} kg par jour</b><br>Du ${dateTxt(c.debut)} au ${dateTxt(c.fin)}` : `<span class="doux">Touche une semaine pour voir le détail. Les semaines incomplètes sont atténuées.</span>`}</p>` +
   tableau(["Semaine du", "Température", "Kilos / jour"], l.map(s => [jourMois(s.debut), s.temp === null ? "–" : nb(s.temp) + " °C", nb(s.kgJour)])) +
   (pl.length ? `<h2 style="font-size:17px;margin-top:12px">Selon le froid dehors</h2>` + pl.map(x => `<div class="hiver"><span class="ligne petit"><span>${x.nom}</span><span><b>${nb(x.kgJour)} kg/jour</b> <span class="doux">(${x.semaines} sem.)</span></span></span><div style="width:${x.kgJour / mp * 100}%"></div></div>`).join("") : "") + pied;
+}
+function alertes(b) {
+  let h = "";
+  if (D.achats.length && D.reglages.seuil > 0 && b.sacs <= D.reglages.seuil)
+    h += `<section class="carte stockbas" role="alert"><b>⚠️ ${b.sacs ? "Stock bas : il reste " + sacsTxt(b.sacs) : "Stock vide"}</b><p>${b.fin ? `Au rythme actuel, il sera vide vers le ${dateLongue(b.fin)}. ` : ""}Pense à commander des granulés.</p></section>`;
+  for (const t in ENTRETIENS) {
+    const e = etatEntretien(t);
+    if (e.etat === "retard" || e.etat === "bientot") h += `<button class="entree avis" ${act("page", "entretien")}><span class="ic">${ENTRETIENS[t].ic}</span><span class="corps"><b>${ENTRETIENS[t].nom}</b><span class="petit">${maj(quand(e.reste))}</span></span><span aria-hidden="true">›</span></button>`;
+  }
+  return h;
 }
 function rappel() {
   if (bloque || !D.achats.length) return "";
@@ -548,6 +614,18 @@ function retirerSac(id) {
   if (s && modifier(() => { D.sacs = D.sacs.filter(x => x.id !== id); })) annonce("Sac retiré.", "Remettre", () => modifier(() => { if (achat(s.achatId) && restes().get(s.achatId) > 0) D.sacs.push(s); }));
 }
 
+/* ---------- Saisie d'un entretien ---------- */
+function formulaireEntretien(type, id) {
+  const x = D.entretiens.find(e => e.id === id), E = ENTRETIENS[type];
+  ouvrir(`<h2>${E.ic} ${E.nom}</h2><label>Fait le<input type="date" id="fDate" max="${aujourdhui()}" value="${x ? x.date : aujourdhui()}"></label><label>Note (facultatif)<input id="fNote" autocomplete="off" maxlength="120" value="${esc(x && x.note || "")}"></label>${finForm()}${x ? `<button type="button" class="bouton rouge" style="margin:12px 0 0" ${act("supprimerEntretien", x.id)}>Supprimer cet entretien</button>` : ""}`, () => {
+    const date = $("#fDate").value, note = $("#fNote").value.trim();
+    if (!dateValide(date)) return erreur("Vérifie la date : elle ne peut pas être dans le futur.");
+    fenetre.close();
+    if (modifier(() => { if (x) Object.assign(D.entretiens.find(e => e.id === x.id), {date, note}); else D.entretiens.push({id: nouvelId(), type, date, note}); })) annonce("Entretien enregistré.");
+  });
+}
+const retirerEntretien = (id, texte) => { if (modifier(() => { D.entretiens = D.entretiens.filter(e => e.id !== id); })) annonce(texte); };
+
 /* ---------- Choix de la commune ---------- */
 let communes = [];
 function formulaireVille() {
@@ -596,6 +674,27 @@ $("#fichier").addEventListener("change", async e => {
 /* ---------- Actions des boutons ---------- */
 let dernierAppui = 0;
 const ACTIONS = {
+  faitAujourdhui(t) {
+    if (D.entretiens.some(e => e.type === t && e.date === aujourdhui())) return annonce("C'est déjà noté pour aujourd'hui.");
+    const id = nouvelId();
+    if (modifier(() => { D.entretiens.push({id, type: t, date: aujourdhui(), note: ""}); })) annonce(`${ENTRETIENS[t].nom} : c'est noté.`, "Annuler", () => retirerEntretien(id, "Entretien annulé."));
+  },
+  entretienDate: t => formulaireEntretien(t),
+  entretien: id => formulaireEntretien(D.entretiens.find(e => e.id === id).type, id),
+  supprimerEntretien: id => { fenetre.close(); retirerEntretien(id, "Entretien supprimé."); },
+  intervalle(t) {
+    const E = ENTRETIENS[t];
+    ouvrir(`<h2>${E.ic} ${E.nom}</h2><label>À faire tous les combien ? (en ${E.unite === "mois" ? "mois" : "jours"})<input id="fNombre" inputmode="numeric" autocomplete="off" value="${D.reglages.intervalles[t]}"></label>${finForm()}`, () => {
+      const n = lireNombre("#fNombre"), max = E.unite === "mois" ? 60 : 365;
+      if (!Number.isInteger(n) || n < 1 || n > max) return erreur(`Indique un nombre entre 1 et ${max}.`);
+      fenetre.close(); if (modifier(() => { D.reglages.intervalles[t] = n; })) annonce("Fréquence enregistrée.");
+    });
+  },
+  seuil() {
+    const v = lireNombre("#seuil");
+    if (!Number.isInteger(v)) return $("#erreurSeuil").textContent = "Indique un nombre de sacs, par exemple 20.";
+    if (modifier(() => { D.reglages.seuil = v; })) annonce("Alerte enregistrée.");
+  },
   pas: id => { pas = id; delete choix.conso; afficher(); },
   mois: id => { moisVu = id; delete choix.conso; afficher(); },
   barre: id => { const [n, d] = id.split("|"); choix[n] = choix[n] === d ? null : d; afficher(); },
