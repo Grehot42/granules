@@ -14,11 +14,11 @@
 :root{color-scheme:light dark;
 --fond:#f4f6fb;--carte:#fff;--texte:#1b1f24;--doux:#566070;--trait:#dfe4ec;
 --orange:#c2500a;--sur-orange:#fff;--accent:#1f5fbf;--piste:#c6d7f0;--danger:#b3261e;
---bleu:#dfeafb;--corail:#fde4da;--violet:#e9e3fb;--vert:#d9f1ea;--ambre:#fbecca;--barre:#c2500a}
+--bleu:#dfeafb;--corail:#fde4da;--violet:#e9e3fb;--vert:#d9f1ea;--ambre:#fbecca;--barre:#c2500a;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600}
 @media (prefers-color-scheme:dark){:root{
 --fond:#14171b;--carte:#1d2126;--texte:#eef1f5;--doux:#a9b3c0;--trait:#343a43;
 --accent:#85b4f7;--piste:#36506f;--danger:#ff9c92;
---bleu:#1b2c44;--corail:#43271c;--violet:#30284a;--vert:#17372f;--ambre:#3e3116;--barre:#e0702a}}
+--bleu:#1b2c44;--corail:#43271c;--violet:#30284a;--vert:#17372f;--ambre:#3e3116;--barre:#e0702a;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--fond);color:var(--texte);font:17px/1.4 system-ui,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 main{max-width:520px;margin:0 auto;padding:14px 16px 120px}
@@ -62,9 +62,11 @@ nav button[aria-current]{color:var(--accent);font-weight:700;box-shadow:inset 0 
 .plein{height:var(--h);align-items:stretch;border-bottom:1px solid var(--trait);margin:8px 0 0}
 .plein button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0;border-radius:4px 4px 0 0}
 .plein i{width:min(24px,72%);margin:2px 0 0;min-width:3px}.plein .choisi{background:var(--fond)}
-.axe{display:flex;font-size:13px;color:var(--doux);padding-top:4px}.axe span{flex:1;width:0;display:flex;justify-content:center;white-space:nowrap}
+.axe{display:flex;font-size:13px;color:var(--doux);padding-top:4px}.axe span{text-align:center;line-height:1.25;flex:1;width:0;display:flex;justify-content:center;white-space:nowrap}
 .lecture{margin:10px 0 0;min-height:44px}
 .hiver{margin-bottom:12px}.hiver div{height:20px;border-radius:0 4px 4px 0;background:var(--barre);min-width:3px;margin-top:4px}.hiver.autre div{background:var(--doux)}
+.hiver.stock2 div{background:var(--accent)}.hiver .ligne>b{white-space:nowrap}.verdict{font-size:17px;font-weight:700;border-radius:14px;padding:10px 12px}.verdict.oui{background:var(--vert)}.verdict.non{background:var(--ambre)}
+.legende{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px;margin:6px 0}.legende i{display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}.lecture>span{display:flex;justify-content:space-between;gap:12px}
 details{margin-top:8px}summary{min-height:44px;padding:10px 0;color:var(--accent);font-weight:600;cursor:pointer}
 table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:right;padding:7px 4px;border-bottom:1px solid var(--trait);font-weight:400;font-variant-numeric:tabular-nums}td:first-child,th:first-child{text-align:left}
 th{color:var(--doux)}svg .col{fill:transparent;cursor:pointer}svg[role=group] text{fill:var(--doux);font-size:12px}
@@ -95,7 +97,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 <input type="file" id="fichier" accept=".txt,text/plain" hidden>
 <script>
 "use strict";
-const VERSION_APPLI = "3.0";
+const VERSION_APPLI = "3.2";
 const VERSION_DONNEES = 1;
 /* Ne jamais changer ces noms : c'est là que sont rangées les données sur le téléphone. */
 const CLE = "mes-granules.donnees";
@@ -250,14 +252,8 @@ function bilan(jour = aujourdhui()) {
     saison: debut.slice(0, 4) + "/" + String(Number(debut.slice(0, 4)) + 1).slice(2)
   };
 }
-function semaines(jour = aujourdhui()) {
-  const courant = lundi(jour);
-  return Array.from({length: 7}, (_, i) => {
-    const debut = plusJours(courant, (i - 6) * 7), fin = plusJours(debut, 6);
-    const liste = D.sacs.filter(s => s.date >= debut && s.date <= fin);
-    return {debut, fin, sacs: liste.length, kg: somme(liste, poidsSac), cout: somme(liste, coutSac)};
-  });
-}
+/* Un élément par jour, du plus ancien au plus récent. */
+const jours7 = debut => Array.from({length: 7}, (_, i) => { const t = plusJours(debut, i); return {debut: t, fin: t, ...total(entre(t, t)), court: dateTxt(t, {weekday: "short"}).replace(".", "") + "<br>" + jourMois(t), long: maj(dateTxt(t, {weekday: "long", day: "numeric", month: "long"}))}; });
 
 /* ---------- Statistiques ---------- */
 const parMois = {month: "long", year: "numeric"};
@@ -296,6 +292,20 @@ function finAvecPause(jour = aujourdhui()) {
   while (jours > 0) { t = plusJours(t, 1); if (t.slice(5, 7) < "05" || t.slice(5, 7) > "09") jours--; }
   return t;
 }
+
+/* Besoin en granulés : jusqu'au 30 avril pendant l'hiver ; de mai à septembre, autant que l'hiver précédent. */
+function besoinHiver(jour = aujourdhui()) {
+  const m = jour.slice(5, 7), a = Number(jour.slice(0, 4)), ete = m >= "05" && m <= "09";
+  const dernier = [...D.achats].sort(trierDate).pop(), stock = somme(lotsOuverts(), l => l.reste * l.poids);
+  if (!dernier) return null;
+  let kg, fin = null, base = null;
+  if (ete) { base = (a - 1) + "-07-01"; kg = total(entre(base, a + "-06-30")).kg; }
+  else { fin = (m >= "10" ? a + 1 : a) + "-04-30"; kg = rythme(jour).kg * ecartJours(jour, fin); }
+  if (!(kg > 0)) return null;
+  const ecart = stock - kg, manque = ecart < -1e-6 ? Math.ceil(-ecart / dernier.poids - 1e-9) : 0;
+  return {ete, fin, base, kg, stock, poids: dernier.poids, besoin: Math.ceil(kg / dernier.poids - 1e-9), enStock: stock / dernier.poids, reste: Math.floor(Math.max(0, ecart) / dernier.poids + 1e-9), manque, prix: manque * dernier.prix / dernier.sacs};
+}
+const prixKg = a => a.prix / (a.sacs * a.poids);
 
 /* ---------- Entretien ---------- */
 /* Ajoute des mois en gardant le jour, ou le dernier jour du mois s'il n'existe pas (31 août + 6 mois = 28 février). */
@@ -370,8 +380,8 @@ const PALIERS = [[-99, 0, "Moins de 0 °C"], [0, 5, "De 0 à 5 °C"], [5, 10, "D
 const paliers = l => PALIERS.map(([a, b, nom]) => { const x = l.filter(s => s.entiere && s.temp >= a && s.temp < b); return {nom, semaines: x.length, kgJour: x.length ? somme(x, s => s.kgJour) / x.length : 0}; }).filter(x => x.semaines);
 
 /* ---------- Écrans ---------- */
-let saisonVue = null, pas = "semaine", moisVu = null, choix = {};
-let page = "accueil", filtre = "tout", limite = 100, semaineChoisie = null;
+let saisonVue = null, pas = "semaine", semaineVue = null, choix = {};
+let page = "accueil", filtre = "tout", limite = 100;
 const ONGLETS = [["accueil", "🏠", "Accueil"], ["historique", "🕘", "Historique"], ["statistiques", "📊", "Statistiques"], ["entretien", "🧹", "Entretien"]];
 const act = (nom, id) => `data-act="${nom}"` + (id === undefined ? "" : ` data-id="${esc(id)}"`);
 const entete = (titre, droite = "") => `<header class="entete"><h1>${titre}</h1><div class="droite">${droite}</div></header>`;
@@ -383,8 +393,7 @@ function afficher() {
 const PAGES = {
   accueil() {
     const b = bilan(), pct = Math.round(b.sacs / D.reglages.capacite * 100), tour = 2 * Math.PI * 44;
-    const lots = lotsOuverts(), lot = prochainLot(), dernier = [...D.sacs].sort(trierDate).pop(), liste = semaines(), max = Math.max(1, ...liste.map(s => s.sacs));
-    const choix = liste.find(s => s.debut === semaineChoisie);
+    const lots = lotsOuverts(), lot = prochainLot(), dernier = [...D.sacs].sort(trierDate).pop(), sept = jours7(plusJours(aujourdhui(), -6)), t7 = total(entre(sept[0].debut, sept[6].debut));
     return entete("Mes granulés", `<span class="doux petit">Hiver ${b.saison}</span><button class="rond" ${act("page", "reglages")} aria-label="Sauvegarde et réglages">⚙️</button>`) + alertes(b) + rappel() +
     `<section class="carte stock"><svg viewBox="0 0 104 104" role="img" aria-label="Stock rempli à ${pct} %"><circle cx="52" cy="52" r="44" fill="none" stroke="var(--piste)" stroke-width="12"/>${b.sacs > 0 ? `<circle cx="52" cy="52" r="44" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round" transform="rotate(-90 52 52)" stroke-dasharray="${tour * Math.min(100, pct) / 100} ${tour}"/>` : ""}<text x="52" y="59" text-anchor="middle" font-size="20" font-weight="700" fill="var(--texte)">${pct} %</text></svg>
     <div class="infos"><span class="doux petit">Stock restant</span><div class="gros">${sacsTxt(b.sacs)}</div><div>${nb(b.kg)} kg</div><div class="doux petit">${b.fin ? "Fin estimée : " + dateLongue(b.fin) : "Fin estimée : pas encore connue"}</div></div></section>` +
@@ -396,8 +405,7 @@ const PAGES = {
     <div class="tuile" style="background:var(--violet)"><span>🛒 Achetés</span><b>${sacsTxt(b.achetes)}</b></div>
     <div class="tuile" style="background:var(--vert)"><span>💶 Coût brûlé</span><b>${euros(b.cout)}</b></div>
     <div class="tuile" style="background:var(--ambre)"><span>📈 Rythme actuel</span><b>${nb(b.rythmeKg)} kg/jour</b></div></section>
-    <section class="carte"><h2>Sacs brûlés par semaine</h2><div class="barres">${liste.map((s, i) => `<button ${act("semaine", s.debut)} class="${i === 6 ? "encours" : ""} ${s.debut === semaineChoisie ? "choisi" : ""}" aria-label="Semaine du ${dateTxt(s.debut)} : ${sacsTxt(s.sacs)}">${s.sacs}<i style="height:${s.sacs / max * 84}px"></i><span class="date">${jourMois(s.debut)}</span></button>`).join("")}</div>
-    <p class="petit doux" style="margin:10px 0 0">${choix ? `Du ${dateTxt(choix.debut)} au ${dateTxt(choix.fin)} : ${sacsTxt(choix.sacs)}, ${nb(choix.kg)} kg, ${euros(choix.cout)}` : "Touche une barre pour voir le détail. La semaine en cours est en couleur atténuée."}</p></section>` +
+    <section class="carte"><h2>Sacs brûlés ces 7 derniers jours</h2><p class="petit doux" style="margin:0">Total : <b style="color:var(--texte)">${sacsTxt(t7.sacs)}</b>, ${nb(t7.kg)} kg, ${euros(t7.cout)}</p>${graphique("accueil", sept, x => x.sacs, x => nb(x.sacs), x => `${sacsTxt(x.sacs)}, ${nb(x.kg)} kg, ${euros(x.cout)}`, {jours: true, simple: true})}</section>` +
     (D.achats.length ? `<button class="bouton" ${act("achat")}>🛒 Ajouter un achat</button>` : "");
   },
   historique() {
@@ -432,21 +440,22 @@ const PAGES = {
     h += `<section class="tuiles"><div class="tuile" style="background:var(--corail)"><span>🔥 Brûlés</span><b>${sacsTxt(t.sacs)}</b></div><div class="tuile" style="background:var(--violet)"><span>⚖️ Poids</span><b>${nb(t.kg)} kg</b></div>
     <div class="tuile" style="background:var(--vert)"><span>💶 Coût</span><b>${euros(t.cout)}</b></div><div class="tuile" style="background:var(--ambre)"><span>📅 Par jour</span><b>${euros(t.cout / p.jours)}</b></div></section>
     <p class="doux petit">Moyenne sur ${sing(p.jours)}, du ${dateTxt(p.debut)} au ${dateTxt(p.fin)}.</p>`;
+    if (saison === toutes[0] || besoinHiver()?.ete) h += carteBesoin();
     /* Consommation */
     let barres, nav = "";
     if (pas === "jour") {
-      const min = premierDuMois(p.debut), max = premierDuMois(p.fin), m = moisVu && moisVu >= min && moisVu <= max ? moisVu : max;
-      nav = `<div class="ligne"><button class="rond" ${act("mois", moisSuivant(m, -1))} ${m <= min ? "disabled style='opacity:.3'" : ""} aria-label="Mois précédent">◀</button><b>${maj(dateTxt(m, parMois))}</b><button class="rond" ${act("mois", moisSuivant(m, 1))} ${m >= max ? "disabled style='opacity:.3'" : ""} aria-label="Mois suivant">▶</button></div>`;
-      barres = tranches(m, plusJours(moisSuivant(m, 1), -1), "jour").map((x, i) => ({...x, court: i === 0 || (i + 1) % 5 === 0 && i < 30 ? String(i + 1) : "", long: maj(dateTxt(x.debut, {weekday: "long", day: "numeric", month: "long"}))}));
+      const min = lundi(p.debut), max = lundi(p.fin), l = semaineVue && semaineVue >= min && semaineVue <= max ? semaineVue : max, C = {day: "numeric", month: "short"};
+      nav = `<div class="ligne"><button class="rond" ${act("semaine", plusJours(l, -7))} ${l <= min ? "disabled style='opacity:.3'" : ""} aria-label="Semaine précédente">◀</button><b>${dateTxt(l, C)} – ${dateTxt(plusJours(l, 6), C)}</b><button class="rond" ${act("semaine", plusJours(l, 7))} ${l >= max ? "disabled style='opacity:.3'" : ""} aria-label="Semaine suivante">▶</button></div>`;
+      barres = jours7(l);
     } else {
       const l = tranches(p.debut, p.fin, pas), saut = pas === "mois" ? Math.ceil(l.length / 8) : Math.ceil(l.length / (l.length > 7 ? 6 : 7));
       barres = l.map((x, i) => ({...x, court: i % saut ? "" : pas === "mois" ? dateTxt(x.debut, {month: "short"}) : jourMois(x.debut), long: pas === "mois" ? maj(dateTxt(x.debut, parMois)) : `Du ${dateTxt(x.debut)} au ${dateTxt(x.fin)}`}));
     }
     h += `<section class="carte"><h2>Sacs brûlés</h2><div class="filtres">${[["jour", "Jour"], ["semaine", "Semaine"], ["mois", "Mois"]].map(([id, n]) => `<button ${act("pas", id)} aria-pressed="${pas === id}">${n}</button>`).join("")}</div>${nav}` +
-      graphique("conso", barres, x => x.sacs, x => nb(x.sacs), x => `${sacsTxt(x.sacs)}, ${nb(x.kg)} kg, ${euros(x.cout)}`, pas === "jour") + `</section>`;
+      graphique("conso", barres, x => x.sacs, x => nb(x.sacs), x => `${sacsTxt(x.sacs)}, ${nb(x.kg)} kg, ${euros(x.cout)}`, {jours: pas === "jour"}) + `</section>`;
     const mois = tranches(p.debut, p.fin, "mois"), sautMois = Math.ceil(mois.length / 8);
     h += `<section class="carte"><h2>Coût par mois</h2>` + graphique("cout", mois.map((x, i) => ({...x, court: i % sautMois ? "" : dateTxt(x.debut, {month: "short"}), long: maj(dateTxt(x.debut, parMois))})), x => x.cout, x => nb(x.cout, 0) + " €", x => `${euros(x.cout)} pour ${sacsTxt(x.sacs)}`) + `</section>`;
-    h += carteMeteo(p) + cartesHivers(toutes, saison);
+    h += carteAchats() + carteMeteo(p) + cartesHivers(toutes, saison);
     const b = bilan(), pause = finAvecPause();
     if (b.fin) h += `<section class="carte"><h2>Fin estimée du stock</h2><p class="petit doux">Au rythme actuel de ${nb(b.rythmeKg)} kg par jour.</p><div class="fin"><span>Sans jamais arrêter le poêle</span><b>${dateTxt(b.fin, COURTE)}</b></div><div class="fin"><span>Poêle arrêté de mai à septembre</span><b>${dateTxt(pause, COURTE)}</b></div></section>`;
     return h;
@@ -484,12 +493,92 @@ const maj = t => t.replace(/^./, c => c.toUpperCase());
 const COURTE = {day: "numeric", month: "short", year: "numeric"};
 const tableau = (titres, lignes) => `<details><summary>Voir les chiffres</summary><table><tr>${titres.map(t => `<th>${t}</th>`).join("")}</tr>${lignes.map(l => `<tr>${l.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></details>`;
 /* Graphique en barres : toucher une barre affiche son détail dessous. */
-function graphique(nom, liste, valeur, etiquette, detail, sansZero) {
-  const max = Math.max(1, ...liste.map(valeur)), c = liste.find(x => x.debut === choix[nom]), jour = aujourdhui();
-  return `<div class="barres plein" style="--h:150px">${liste.map(x => `<button ${act("barre", nom + "|" + x.debut)} class="${x.fin >= jour && x.debut <= jour && x.debut !== x.fin ? "encours" : ""} ${x === c ? "choisi" : ""}" aria-label="${x.long} : ${detail(x)}">${liste.length <= 9 ? etiquette(x) : ""}<i style="height:${valeur(x) / max * 118}px;${valeur(x) ? "" : "min-width:0;width:0"}"></i></button>`).join("")}</div>
+function graphique(nom, liste, valeur, etiquette, detail, {jours = false, simple = false} = {}) {
+  /* Par jour, une barre pleine vaut au moins 2 sacs : on distingue ainsi les jours à 1 et à 2 sacs. */
+  const max = Math.max(jours ? 2 : 1, ...liste.map(valeur)), c = liste.find(x => x.debut === choix[nom]), jour = aujourdhui();
+  return `<div class="barres plein" style="--h:150px">${liste.map(x => `<button ${act("barre", nom + "|" + x.debut)} class="${x.fin >= jour && x.debut <= jour && x.debut !== x.fin ? "encours" : ""} ${x === c ? "choisi" : ""}" aria-label="${x.long} : ${detail(x)}">${liste.length <= 9 && x.debut <= jour ? etiquette(x) : ""}<i style="height:${valeur(x) / max * 118}px;${valeur(x) ? "" : "min-width:0;width:0"}"></i></button>`).join("")}</div>
   <div class="axe" aria-hidden="true">${liste.map(x => `<span>${x.court}</span>`).join("")}</div>
-  <p class="petit lecture">${c ? `<b>${detail(c)}</b><br>${c.long}` : `<span class="doux">Touche une barre pour voir le détail.</span>`}</p>` +
-  tableau(["Période", "Sacs", "Kilos", "Coût"], liste.filter(x => !sansZero || x.sacs).map(x => [x.long, x.sacs, nb(x.kg), euros(x.cout)]));
+  <p class="petit lecture">${c ? `<b>${detail(c)}</b><br>${c.long}` : `<span class="doux">Touche une barre pour voir le détail.</span>`}</p>` + (simple ? "" :
+  tableau(["Période", "Sacs", "Kilos", "Coût"], liste.filter(x => x.debut <= jour).map(x => [x.long, x.sacs, nb(x.kg), euros(x.cout)])));
+}
+function carteBesoin() {
+  const b = besoinHiver(); if (!b) return "";
+  const max = Math.max(b.kg, b.stock), ligne = (nom, kg, sacs, autre) => `<div class="hiver ${autre}"><span class="ligne"><span>${nom}</span><b>${sacs}</b></span><div style="width:${kg / max * 100}%"></div></div>`;
+  return `<section class="carte"><h2>${b.ete ? "Assez pour l'hiver prochain ?" : "Assez pour finir l'hiver ?"}</h2>
+  <p class="verdict ${b.manque ? "non" : "oui"}">${b.manque ? `⚠️ Non, il manque environ ${sacsTxt(b.manque)}` : `✅ Oui, il resterait environ ${sacsTxt(b.reste)}`}</p>` +
+  ligne(b.ete ? "Brûlés l'hiver dernier" : "Besoin jusqu'au 30 avril", b.kg, sacsTxt(b.besoin), "") + ligne("En stock", b.stock, sacsTxt(b.enStock), "stock2") +
+  (b.manque ? `<p class="petit">À prévoir : environ <b>${euros(Math.round(b.prix))}</b>, au prix de ton dernier achat.</p>` : "") +
+  `<p class="petit doux" style="margin:0">${b.ete ? "Calcul basé sur les sacs notés l'hiver dernier." : `Calcul au rythme des 28 derniers jours (${nb(rythme(aujourdhui()).kg)} kg par jour). S'il fait plus froid, il en faudra davantage.`}</p></section>`;
+}
+const enKg = v => new Intl.NumberFormat("fr-FR", {minimumFractionDigits: 2, maximumFractionDigits: 3}).format(v) + " €/kg";
+const enSac = v => euros(v) + "/sac";
+const enUnite = {kg: enKg, sac: enSac};
+let unitePrix = "kg", poidsPrix = null;
+/* Les deux prix, celui choisi en gras. */
+const deuxPrix = p => { const a = unitePrix, b = a === "kg" ? "sac" : "kg"; return `<span style="text-align:right;white-space:nowrap"><b>${enUnite[a](p[a])}</b><br><span class="doux petit">${enUnite[b](p[b])}</span></span>`; };
+/* Prix moyens au kilo et au sac, par fournisseur et par année d'achat : total payé divisé par les kilos ou les sacs.
+   Avec parPoids, chaque poids de sac est compté à part : un sac de 10 kg ne se compare pas à un sac de 15 kg. */
+function prixParAnnee(parPoids = false) {
+  const f = new Map();
+  for (const a of [...D.achats].sort(trierDate)) {
+    const nom = a.fournisseur || "Sans fournisseur", c = nom.toLocaleLowerCase("fr") + (parPoids ? "|" + a.poids : ""), an = Number(a.date.slice(0, 4));
+    if (!f.has(c)) f.set(c, {nom: nom + (parPoids ? ` · ${nb(a.poids, 2)} kg` : ""), poids: a.poids, n: 0, dernier: "", prix: 0, kg: 0, sacs: 0, ans: new Map()});
+    const x = f.get(c), y = x.ans.get(an) || {prix: 0, kg: 0, sacs: 0};
+    x.n++; x.dernier = a.date;
+    for (const t of [x, y]) { t.prix += a.prix; t.sacs += a.sacs; t.kg += a.sacs * a.poids; }
+    x.ans.set(an, y);
+  }
+  for (const x of f.values()) for (const [an, y] of x.ans) x.ans.set(an, {kg: y.prix / y.kg, sac: y.prix / y.sacs});
+  return [...f.values()];
+}
+const poidsAchetes = () => [...new Set(D.achats.map(a => a.poids))].sort((x, y) => y - x);
+/* Séries affichées selon les boutons choisis. */
+function seriesPrix() {
+  const poids = poidsAchetes(), separe = unitePrix === "sac" && poids.length > 1, toutes = prixParAnnee(separe);
+  const filtre = separe && poids.includes(poidsPrix) ? poidsPrix : null;
+  return {poids, separe, filtre, toutes, tous: filtre === null ? toutes : toutes.filter(x => x.poids === filtre)};
+}
+const plusUtiles = l => [...l].sort((x, y) => y.n - x.n || y.dernier.localeCompare(x.dernier)).slice(0, 4);
+function graphiquePrix() {
+  const {poids, separe, filtre, toutes, tous} = seriesPrix(), bouton = (a, id, n, oui) => `<button ${act(a, id)} aria-pressed="${oui}">${n}</button>`;
+  const titre = `<h2>Évolution du prix par fournisseur</h2>` + (D.achats.length > 1 ? `<div class="filtres">${bouton("unite", "kg", "Au kilo", unitePrix === "kg")}${bouton("unite", "sac", "Au sac", unitePrix === "sac")}</div>` : "") +
+    (separe ? `<p class="petit" style="margin:0 0 6px"><b>Poids du sac</b></p><div class="filtres" style="flex-wrap:wrap">${bouton("poidsPrix", "", "Tous", filtre === null)}${poids.map(p => bouton("poidsPrix", p, nb(p, 2) + " kg", filtre === p)).join("")}</div>` : "");
+  const ans = [...new Set(tous.flatMap(x => [...x.ans.keys()]))].sort((x, y) => x - y);
+  if (ans.length < 2) return titre + `<p class="petit doux">Le graphique apparaîtra quand tu auras des achats${filtre === null ? "" : ` de sacs de ${nb(filtre, 2)} kg`} sur deux années différentes.</p>`;
+  /* 4 courbes au maximum pour rester lisible : les plus utilisées. Les autres sont dans le tableau. */
+  const garde = plusUtiles(tous), l = tous.filter(x => garde.includes(x));
+  /* Une courbe garde sa couleur quand on filtre par poids. */
+  const base = plusUtiles(toutes), rang = toutes.filter(x => base.includes(x)), couleurs = l.map(x => rang.indexOf(x) + 1);
+  couleurs.forEach((c, i) => { if (!c) couleurs[i] = [1, 2, 3, 4].find(k => !couleurs.includes(k)); });
+  const debut = ans[0], nbAns = ans[ans.length - 1] - debut + 1, W = 340, g = 44, pasX = (W - g) / nbAns, cx = an => g + pasX * (an - debut + .5), saut = Math.ceil(nbAns / 7);
+  const u = unitePrix, v = l.flatMap(x => [...x.ans.values()].map(p => p[u])), pasY = [.01, .02, .05, .1, .2, .5, 1, 2, 5].find(p => (u === "kg" || p >= .1) && (Math.max(...v) - Math.min(...v)) / p <= 3) || 10;
+  let bas = Math.max(0, Math.floor(Math.min(...v) / pasY + 1e-9)), haut = Math.ceil(Math.max(...v) / pasY - 1e-9); if (haut <= bas) haut = bas + 1;
+  const y = p => 168 - (p / pasY - bas) / (haut - bas) * 142, reperes = Array.from({length: haut - bas + 1}, (_, i) => (bas + i) * pasY);
+  const choisi = Number(choix.prix) || null, liste = Array.from({length: nbAns}, (_, i) => debut + i);
+  const svg = `<svg viewBox="0 0 ${W} 194" width="100%" role="group" aria-label="Prix par année et par fournisseur"><text x="0" y="12">Prix moyen (€ par ${u})</text>
+  ${choisi ? `<rect x="${cx(choisi) - pasX / 2}" y="20" width="${pasX}" height="148" fill="var(--fond)"/>` : ""}
+  ${reperes.map(p => `<line x1="${g}" x2="${W}" y1="${y(p)}" y2="${y(p)}" stroke="var(--trait)"/><text x="${g - 8}" y="${y(p) + 4}" text-anchor="end">${new Intl.NumberFormat("fr-FR", {minimumFractionDigits: 2}).format(p)}</text>`).join("")}
+  ${l.map((x, i) => { const pts = [...x.ans].map(([an, p]) => [an, p[u]]).sort((p, q) => p[0] - q[0]); return `<polyline points="${pts.map(([an, p]) => cx(an).toFixed(1) + "," + y(p).toFixed(1)).join(" ")}" fill="none" stroke="var(--s${couleurs[i]})" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` + pts.map(([an, p]) => `<circle cx="${cx(an)}" cy="${y(p)}" r="5" fill="var(--s${couleurs[i]})" stroke="var(--carte)" stroke-width="2"/>`).join(""); }).join("")}
+  ${liste.map((an, i) => (i % saut ? "" : `<text x="${cx(an)}" y="188" text-anchor="middle">${an}</text>`) + `<rect class="col" x="${cx(an) - pasX / 2}" y="20" width="${pasX}" height="174" ${act("barre", "prix|" + an)}/>`).join("")}</svg>`;
+  const du = l.map((x, i) => [x, i]).filter(([x]) => x.ans.has(choisi));
+  return titre + `<div class="legende">${l.map((x, i) => `<span><i style="background:var(--s${couleurs[i]})"></i>${esc(x.nom)}</span>`).join("")}</div>` + svg +
+    (choisi ? `<div class="petit lecture"><b>${choisi}</b>${du.length ? du.map(([x, i]) => `<span><span><i style="display:inline-block;width:16px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--s${couleurs[i]})"></i>${esc(x.nom)}</span>${deuxPrix(x.ans.get(choisi))}</span>`).join("") : "<br>Aucun achat cette année-là."}</div>` : `<p class="petit lecture doux">Touche une année pour voir les prix.</p>`) +
+    tableau(["Année", "Fournisseur", "Au kilo", "Au sac"], [...ans].reverse().flatMap(an => tous.filter(x => x.ans.has(an)).map(x => [an, esc(x.nom), enKg(x.ans.get(an).kg), enSac(x.ans.get(an).sac)]))) +
+    (tous.length > 4 ? `<p class="petit doux" style="margin:0">Le graphique montre les 4 courbes avec le plus d'achats. Toutes sont dans « Voir les chiffres ».</p>` : "");
+}
+function carteAchats() {
+  const l = [...D.achats].sort(trierDate).reverse(); if (!l.length) return "";
+  const kg = enKg;
+  const max = Math.max(...l.map(prixKg)) || 1, min = Math.min(...l.map(prixKg)), vus = l.slice(0, 3), evol = l.length > 1 && prixKg(l[1]) ? (prixKg(l[0]) / prixKg(l[1]) - 1) * 100 : null;
+  let h = `<section class="carte"><h2>Prix de mes achats</h2>`;
+  if (evol !== null) h += `<p class="petit">Dernier achat : <b>${Math.abs(evol) < .5 ? "même prix" : nb(Math.abs(evol), 0) + " % " + (evol > 0 ? "plus cher" : "moins cher")}</b> que le précédent, au kilo.</p>`;
+  h += vus.map(a => `<div class="hiver ${l.length > 1 && prixKg(a) - min < 1e-9 ? "" : "autre"}"><span class="ligne"><b>${dateTxt(a.date, COURTE)}</b><span style="white-space:nowrap"><b>${kg(prixKg(a))}</b> · <b>${enSac(a.prix / a.sacs)}</b></span></span><span class="petit doux">${a.fournisseur ? esc(a.fournisseur) + " · " : ""}${sacsTxt(a.sacs)} de ${nb(a.poids, 2)} kg${l.length > 1 && prixKg(a) - min < 1e-9 ? ` · <b style="color:var(--texte)">le moins cher au kilo</b>` : ""}</span><div style="width:${prixKg(a) / max * 100}%"></div></div>`).join("");
+  if (l.length === 1) h += `<p class="petit doux" style="margin:0">La comparaison commencera avec ton prochain achat.</p>`;
+  if (l.length > 3) h += tableau(["Achat", "Fournisseur", "Au kilo", "Au sac"], l.map(a => [dateTxt(a.date, COURTE), esc(a.fournisseur) || "–", kg(prixKg(a)), enSac(a.prix / a.sacs)])).replace("Voir les chiffres", "Voir tous mes achats");
+  h += `</section><section class="carte">` + graphiquePrix();
+  const {tous} = seriesPrix();
+  if (D.achats.length > 1) h += `<h2 style="font-size:17px;margin-top:12px">Moyenne par fournisseur</h2>` + tous.map(x => ({...x, p: {kg: x.prix / x.kg, sac: x.prix / x.sacs}})).sort((x, y) => x.p[unitePrix] - y.p[unitePrix]).map(x => `<div class="fin"><span>${esc(x.nom)} <span class="doux petit">(${x.n} achat${x.n > 1 ? "s" : ""})</span></span>${deuxPrix(x.p)}</div>`).join("");
+  return h + `</section>`;
 }
 function cartesHivers(toutes, vue) {
   const l = toutes.map(x => ({x, p: periode(x)})).filter(o => o.p).map(o => ({...o, ...total(entre(o.x, plusJours(saisonSuivante(o.x), -1)))}));
@@ -695,8 +784,10 @@ const ACTIONS = {
     if (!Number.isInteger(v)) return $("#erreurSeuil").textContent = "Indique un nombre de sacs, par exemple 20.";
     if (modifier(() => { D.reglages.seuil = v; })) annonce("Alerte enregistrée.");
   },
+  unite: id => { unitePrix = id; afficher(); },
+  poidsPrix: id => { poidsPrix = id ? Number(id) : null; afficher(); },
   pas: id => { pas = id; delete choix.conso; afficher(); },
-  mois: id => { moisVu = id; delete choix.conso; afficher(); },
+  semaine: id => { semaineVue = id; delete choix.conso; afficher(); },
   barre: id => { const [n, d] = id.split("|"); choix[n] = choix[n] === d ? null : d; afficher(); },
   ville: () => formulaireVille(),
   prendreVille(i) { const c = communes[i], a = x => Math.round(x * 100) / 100; fenetre.close(); if (modifier(() => { D.reglages.ville = {nom: String(c.name), lat: a(c.latitude), lon: a(c.longitude)}; })) { lireMeteo(); if (meteoEtat === "erreur") meteoEtat = ""; majMeteo(); } },
@@ -706,7 +797,6 @@ const ACTIONS = {
   fermer: () => fenetre.close(),
   filtre: id => { filtre = id; limite = 100; afficher(); },
   plus: () => { limite += 200; afficher(); },
-  semaine: id => { semaineChoisie = semaineChoisie === id ? null : id; afficher(); },
   achat: id => formulaireAchat(id),
   sac: id => formulaireSac(id),
   verser() {
@@ -757,7 +847,7 @@ const ACTIONS = {
 };
 document.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b) ACTIONS[b.dataset.act](b.dataset.id); });
 document.addEventListener("change", e => {
-  if (e.target.id === "hiver") { saisonVue = e.target.value; choix = {}; moisVu = null; afficher(); }
+  if (e.target.id === "hiver") { saisonVue = e.target.value; choix = {}; semaineVue = null; afficher(); }
   if (e.target.id === "rappelJours" && modifier(() => { D.reglages.rappelJours = Number(e.target.value); })) annonce("Rappel enregistré."); });
 
 /* Le bouton retour du téléphone ramène à l'écran précédent. */
